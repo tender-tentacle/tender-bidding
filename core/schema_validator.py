@@ -37,10 +37,27 @@ def sync_and_verify_schema_integrity(conn, base_class):
                 col_type_sql = _get_sql_type(column.type, is_mssql)
                 nullable_sql = "" if column.nullable else " NOT NULL"
 
-                if is_mssql:
-                    alter_sql = f"ALTER TABLE [{table_name}] ADD [{col_name}] {col_type_sql}{nullable_sql}"
+                if not column.nullable:
+                    if column.server_default is not None:
+                        arg = getattr(column.server_default, "arg", None)
+                        default_sql = f" DEFAULT {arg}" if arg is not None else ""
+                    elif column.default is not None and getattr(column.default, "is_scalar", False):
+                        val = repr(column.default.arg) if isinstance(column.default.arg, str) else str(column.default.arg)
+                        default_sql = f" DEFAULT {val}"
+                    else:
+                        from sqlalchemy.sql.sqltypes import Boolean, Float, Integer, Numeric
+
+                        if isinstance(column.type, (Integer, Float, Numeric, Boolean)):
+                            default_sql = " DEFAULT 0"
+                        else:
+                            default_sql = " DEFAULT ''"
                 else:
-                    alter_sql = f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_type_sql}{nullable_sql}"
+                    default_sql = ""
+
+                if is_mssql:
+                    alter_sql = f"ALTER TABLE [{table_name}] ADD [{col_name}] {col_type_sql}{default_sql}{nullable_sql}"
+                else:
+                    alter_sql = f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_type_sql}{default_sql}{nullable_sql}"
 
                 try:
                     conn.execute(text(alter_sql))

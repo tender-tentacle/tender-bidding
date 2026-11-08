@@ -13,7 +13,7 @@ import uuid
 from datetime import UTC, datetime
 
 from core.database import Base
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, VARCHAR, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
@@ -82,7 +82,7 @@ class Bid(Base):
     price_quality_ratio: Mapped[str | None] = mapped_column(String(255))
     target_budget: Mapped[str | None] = mapped_column(String(255))
     procurement_procedure: Mapped[str | None] = mapped_column(String(255))
-    country: Mapped[str] = mapped_column(String(10), default="GER", index=True)
+    country: Mapped[str] = mapped_column(VARCHAR(10), default="GER", server_default=text("'GER'"), nullable=False, index=True)
 
     # Company Data Summary & Intelligence One Pager
     company_summary: Mapped[dict | None] = mapped_column(JSON, default=dict)
