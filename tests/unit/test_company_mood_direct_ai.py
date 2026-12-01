@@ -11,7 +11,7 @@ async def test_company_mood_direct_ai_connector_scraping():
 
     mock_db = AsyncMock()
     new_mood = CompanyMood(id="1", company_id="MHP Management- und IT-Beratung GmbH", title="Direct AI Review")
-    
+
     res_empty = MagicMock()
     res_empty.scalars.return_value.all.return_value = []
     res_empty.scalars.return_value.first.return_value = None
@@ -20,26 +20,24 @@ async def test_company_mood_direct_ai_connector_scraping():
     res_found.scalars.return_value.all.return_value = [new_mood]
     res_found.scalars.return_value.first.return_value = None
 
-    mock_db.execute.side_effect = lambda *args, **kwargs: res_found if "from bid_company_mood" in str(args[0]).lower() and mock_db.execute.call_count > 3 else res_empty
+    mock_db.execute.side_effect = lambda *args, **kwargs: (
+        res_found if "from bid_company_mood" in str(args[0]).lower() and mock_db.execute.call_count > 3 else res_empty
+    )
 
     mock_ai_resp = MagicMock()
     mock_ai_resp.status_code = 200
     mock_ai_resp.json.return_value = {
-        "metadata": {
-            "overall_score": 4.5,
-            "review_count": 100,
-            "summary_text": "Great company"
-        },
+        "metadata": {"overall_score": 4.5, "review_count": 100, "summary_text": "Great company"},
         "comments": [
             {
                 "title": "Direct AI Review",
                 "content": "Excellent culture and management",
                 "rating": 5.0,
-                "published_date": "2026-08-01"
+                "published_date": "2026-08-01",
             }
         ],
         "salaries": [],
-        "jobs": []
+        "jobs": [],
     }
 
     mock_post = AsyncMock(return_value=mock_ai_resp)

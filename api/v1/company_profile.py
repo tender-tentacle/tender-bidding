@@ -109,6 +109,7 @@ async def get_company_profile(company_id: str, db: AsyncSession = Depends(get_db
     If no recent data is found (younger than 30 days), trigger the scrapers.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     # DB stores naive UTC datetimes — compare naive UTC on both sides
     thirty_days_ago = datetime.utcnow() - timedelta(days=30)
@@ -226,6 +227,7 @@ async def get_company_profile(company_id: str, db: AsyncSession = Depends(get_db
 async def summarize_company_data(company_id: str, summary_type: str, db: AsyncSession = Depends(get_db)):
     """Generate an AI summary for financials, hiring, or reputation."""
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     from core.ai_client import get_ai_client
     from models.bid import CompanyJobEntry, CompanyMood, CompanyRegisterEntry
@@ -312,6 +314,7 @@ async def summarize_company_data(company_id: str, summary_type: str, db: AsyncSe
 async def evaluate_historic_tenders(company_id: str, db: AsyncSession = Depends(get_db)):
     """Fetch historic tenders from crawler, cache them, and evaluate incumbent advantage/competitor density."""
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     from core.ai_client import get_ai_client
     from models.bid import CompanyHistoricTender

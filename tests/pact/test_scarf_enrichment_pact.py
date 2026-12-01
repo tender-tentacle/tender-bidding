@@ -60,7 +60,7 @@ async def test_scarf_enrichment_pact_contract(mocker):
             "fairness": 30.0,
             "primary_threat": "autonomy",
             "primary_reward": None,
-            "rationale": "Mikromanagement und Frust"
+            "rationale": "Mikromanagement und Frust",
         },
         {
             "status": None,
@@ -70,8 +70,8 @@ async def test_scarf_enrichment_pact_contract(mocker):
             "fairness": 85.0,
             "primary_threat": None,
             "primary_reward": "relatedness",
-            "rationale": "Klasse Zusammenhalt"
-        }
+            "rationale": "Klasse Zusammenhalt",
+        },
     ]
 
     transport = ASGITransport(app=ai_app)
@@ -82,14 +82,14 @@ async def test_scarf_enrichment_pact_contract(mocker):
                     "id": "comment-pact-1",
                     "title": "Mikromanagement und schlechter Umgang",
                     "content": "Keinerlei Entscheidungsspielraum. Führungskräfte üben ständigen Druck aus.",
-                    "rating": 1.0
+                    "rating": 1.0,
                 },
                 {
                     "id": "comment-pact-2",
                     "title": "Klasse Team und faire Gehälter",
                     "content": "Wir halten als Kollegen zusammen und das Gehalt ist marktüblich.",
-                    "rating": 4.5
-                }
+                    "rating": 4.5,
+                },
             ]
         }
 

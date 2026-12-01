@@ -27,13 +27,9 @@ async def test_kununu_mhp_scarf_enrichment_display_flow():
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     async with SessionLocal() as session:
         # Clear existing mood records for clean test state
-        existing = await session.execute(
-            CompanyMood.__table__.select().where(CompanyMood.company_id == company_id)
-        )
+        existing = await session.execute(CompanyMood.__table__.select().where(CompanyMood.company_id == company_id))
         for row in existing.fetchall():
-            await session.execute(
-                CompanyMood.__table__.delete().where(CompanyMood.id == row.id)
-            )
+            await session.execute(CompanyMood.__table__.delete().where(CompanyMood.id == row.id))
 
         mood1 = CompanyMood(
             company_id=company_id,

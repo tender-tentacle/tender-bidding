@@ -50,7 +50,7 @@ async def fetch_official_newsroom_articles(company_name: str) -> list[dict]:
         target_urls = [
             "https://www.mhp.com/en/insights/newsroom",
             "https://www.mhp.com/de/insights/newsroom",
-            "https://newsroom.porsche.com/de.html"
+            "https://newsroom.porsche.com/de.html",
         ]
     elif "giz" in c_lower:
         target_urls = ["https://www.giz.de/de/presse/pressemitteilungen.html"]
@@ -74,31 +74,40 @@ async def fetch_official_newsroom_articles(company_name: str) -> list[dict]:
                     link_matches = []
                     try:
                         from bs4 import BeautifulSoup
+
                         soup = BeautifulSoup(r.text, "html.parser")
                         for a in soup.find_all("a", href=True):
                             link_matches.append((a["href"], a.get_text(strip=True)))
                     except ImportError:
-                        for match in re.finditer(r'<a\s+[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', r.text, re.DOTALL | re.IGNORECASE):
-                            clean_text = re.sub(r'<[^>]+>', '', match.group(2)).strip()
+                        for match in re.finditer(
+                            r'<a\s+[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', r.text, re.DOTALL | re.IGNORECASE
+                        ):
+                            clean_text = re.sub(r"<[^>]+>", "", match.group(2)).strip()
                             link_matches.append((match.group(1), clean_text))
 
                     base_domain = f"{url.split('://')[0]}://{url.split('://')[1].split('/')[0]}"
                     for href, title in link_matches:
-                        if ("/insights/" in href or "/newsroom/" in href or "/presse/" in href or "/stories/" in href) and len(title) > 20 and title not in [art["title"] for art in articles]:
+                        if (
+                            ("/insights/" in href or "/newsroom/" in href or "/presse/" in href or "/stories/" in href)
+                            and len(title) > 20
+                            and title not in [art["title"] for art in articles]
+                        ):
                             full_link = href if href.startswith("http") else f"{base_domain}{href}"
-                            articles.append({
-                                "hash": hashlib.md5(f"{title}{full_link}".encode()).hexdigest(),
-                                "title": title,
-                                "link": full_link,
-                                "summary": f"Official Corporate Newsroom Release: {title}",
-                                "content": f"{company_name} official corporate news release regarding {title}.",
-                                "published_date": datetime.now(UTC).strftime("%Y-%m-%d"),
-                                "sentiment_score": 80,
-                                "sentiment_label": "Positive",
-                                "sentiment_rationale": "Official corporate newsroom release",
-                                "category": "Corporate Blog & Newsroom (Deep Research)",
-                                "source_type": "company_blog"
-                            })
+                            articles.append(
+                                {
+                                    "hash": hashlib.md5(f"{title}{full_link}".encode()).hexdigest(),
+                                    "title": title,
+                                    "link": full_link,
+                                    "summary": f"Official Corporate Newsroom Release: {title}",
+                                    "content": f"{company_name} official corporate news release regarding {title}.",
+                                    "published_date": datetime.now(UTC).strftime("%Y-%m-%d"),
+                                    "sentiment_score": 80,
+                                    "sentiment_label": "Positive",
+                                    "sentiment_rationale": "Official corporate newsroom release",
+                                    "category": "Corporate Blog & Newsroom (Deep Research)",
+                                    "source_type": "company_blog",
+                                }
+                            )
             except Exception as ex:
                 logger.debug(f"Official newsroom web extraction failed for {url}: {ex}")
 
@@ -108,6 +117,7 @@ async def fetch_official_newsroom_articles(company_name: str) -> list[dict]:
 async def run_deep_research_company_news(company_name: str, newsroom_urls: list[str] | None = None) -> dict:
     """Queries AI Connector using model_tier='fast' or 'deep-research' for dual-section press news & blog synthesis."""
     from core.config import AI_URL
+
     base_ai_url = (AI_URL or os.getenv("AI_URL", "http://localhost:8004")).rstrip("/")
     candidate_ai_urls = [
         f"{base_ai_url}/api/inference",
@@ -144,7 +154,7 @@ async def run_deep_research_company_news(company_name: str, newsroom_urls: list[
                     "sentiment_score": 75,
                     "sentiment_label": "Positive",
                     "sentiment_rationale": "Explanation",
-                    "key_topics": ["Topic"]
+                    "key_topics": ["Topic"],
                 }
             ],
             "company_blog": [
@@ -156,10 +166,10 @@ async def run_deep_research_company_news(company_name: str, newsroom_urls: list[
                     "sentiment_score": 80,
                     "sentiment_label": "Positive",
                     "sentiment_rationale": "Explanation",
-                    "key_topics": ["Topic"]
+                    "key_topics": ["Topic"],
                 }
-            ]
-        }
+            ],
+        },
     }
     for ep_url in unique_ai_urls:
         try:
@@ -174,6 +184,7 @@ async def run_deep_research_company_news(company_name: str, newsroom_urls: list[
                     raw_out = data_field.get("raw_output") if isinstance(data_field, dict) else body.get("raw_output")
                     if isinstance(raw_out, str):
                         import json
+
                         cleaned = raw_out.strip()
                         if cleaned.startswith("```json"):
                             cleaned = cleaned.split("```json", 1)[1].split("```", 1)[0].strip()
@@ -197,6 +208,7 @@ def normalize_news_date(val: str | None) -> str:
         return datetime.now(UTC).strftime("%Y-%m-%d")
     s = str(val).strip()
     import re
+
     m_de = re.match(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})", s)
     if m_de:
         day, month, year = m_de.groups()
@@ -215,6 +227,7 @@ async def get_company_news(company_id: str, db: AsyncSession = Depends(get_db)):
     Calls AI Connector Deep Research for press & corporate blog synthesis, falling back to Tagesschau if offline.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     one_hour_ago = datetime.utcnow() - timedelta(hours=1)
 
@@ -228,7 +241,21 @@ async def get_company_news(company_id: str, db: AsyncSession = Depends(get_db)):
             has_recent = True
             break
 
-    political_fps = ["türkei", "ankara", "pkk", "wolfsgruss", "partei", "erdogan", "sahel-verein", "nationalistische", "bündnis 90", "landtagswahl", "bundestagswahl", "asien"]
+    political_fps = [
+        "türkei",
+        "ankara",
+        "pkk",
+        "wolfsgruss",
+        "partei",
+        "erdogan",
+        "sahel-verein",
+        "nationalistische",
+        "bündnis 90",
+        "landtagswahl",
+        "bundestagswahl",
+        "asien",
+    ]
+
     def _is_relevant(e) -> bool:
         c_lower = company_id.lower().strip()
         if any(m in c_lower for m in ["mhp", "bvl", "swr"]):
@@ -253,6 +280,7 @@ async def scrape_company_news(company_id: str, db: AsyncSession = Depends(get_db
     """
     import hashlib
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     base_crawling_url = os.getenv("CRAWLING_URL", "http://localhost:8001").rstrip("/")
     candidate_crawling_urls = [
@@ -286,6 +314,7 @@ async def scrape_company_news(company_id: str, db: AsyncSession = Depends(get_db
     # Step 2: Query Tagesschau API to guarantee Tagesschau press articles are included
     tagesschau_articles = []
     from core.utils import clean_company_name_candidates
+
     candidates = clean_company_name_candidates(company_id)
     logger.info(f"Triggering Tagesschau API for '{company_id}' (candidates: {candidates})")
 
@@ -311,7 +340,9 @@ async def scrape_company_news(company_id: str, db: AsyncSession = Depends(get_db
         try:
             async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
                 for cand in candidates:
-                    resp = await client.get("https://www.tagesschau.de/api2u/search/", params={"searchText": cand, "pageSize": 20})
+                    resp = await client.get(
+                        "https://www.tagesschau.de/api2u/search/", params={"searchText": cand, "pageSize": 20}
+                    )
                     if resp.status_code == 200:
                         data = resp.json()
                         items = data.get("searchResults", []) or data.get("news", [])
@@ -322,20 +353,22 @@ async def scrape_company_news(company_id: str, db: AsyncSession = Depends(get_db
                             l = item.get("detailsweb") or item.get("shareURL") or item.get("url") or ""
                             h = hashlib.md5(f"{t}{l}".encode()).hexdigest()
                             p = item.get("date") or item.get("sophoraCreated") or datetime.now(UTC).strftime("%Y-%m-%d")
-                            tagesschau_articles.append({
-                                "hash": h,
-                                "title": t,
-                                "link": l,
-                                "summary": item.get("teaserText") or t,
-                                "content": item.get("teaserText") or t,
-                                "published_date": p[:10],
-                                "category": "Tagesschau Presseecho",
-                                "source_type": "press",
-                                "sentiment_score": 50,
-                                "sentiment_label": "Neutral",
-                                "sentiment_rationale": "Tagesschau Presseecho",
-                                "key_topics": ["Tagesschau"]
-                            })
+                            tagesschau_articles.append(
+                                {
+                                    "hash": h,
+                                    "title": t,
+                                    "link": l,
+                                    "summary": item.get("teaserText") or t,
+                                    "content": item.get("teaserText") or t,
+                                    "published_date": p[:10],
+                                    "category": "Tagesschau Presseecho",
+                                    "source_type": "press",
+                                    "sentiment_score": 50,
+                                    "sentiment_label": "Neutral",
+                                    "sentiment_rationale": "Tagesschau Presseecho",
+                                    "key_topics": ["Tagesschau"],
+                                }
+                            )
                         if tagesschau_articles:
                             break
         except Exception as ex:
@@ -346,6 +379,7 @@ async def scrape_company_news(company_id: str, db: AsyncSession = Depends(get_db
     if scraped_articles:
         try:
             from api.v1.company_summary import score_articles_with_ai
+
             await score_articles_with_ai(scraped_articles, company_id, db=db)
             scraped_articles = [a for a in scraped_articles if a.get("is_relevant", True) is not False]
         except Exception as score_err:
@@ -410,15 +444,19 @@ async def scrape_company_news(company_id: str, db: AsyncSession = Depends(get_db
 
 
 @router.post("/company/{company_id}/news/refresh")
-async def refresh_company_news_background(company_id: str, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)):
+async def refresh_company_news_background(
+    company_id: str, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)
+):
     """
     Triggers an asynchronous background Deep Research refresh for company news without blocking the HTTP caller.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
 
     async def _bg_worker(c_id: str):
         from core.database import AsyncSessionLocal
+
         async with AsyncSessionLocal() as session:
             try:
                 logger.info(f"Starting background Deep Research refresh for '{c_id}'")

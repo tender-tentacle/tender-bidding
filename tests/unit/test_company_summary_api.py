@@ -11,7 +11,7 @@ async def test_company_summary_aor_fallback():
         # Request extraction for an AÖR institution with no North Data
         res = await client.post(
             "/bids/test-aor-bid/company-summary/extract",
-            json={"company_name": "Landesbetrieb Liegenschafts- und Baubetreuung", "is_aor": True}
+            json={"company_name": "Landesbetrieb Liegenschafts- und Baubetreuung", "is_aor": True},
         )
         assert res.status_code == 200
         data = res.json()
@@ -25,8 +25,7 @@ async def test_company_summary_persistence():
     async with api_client() as client:
         bid_id = "bid-persistence-001"
         res_extract = await client.post(
-            f"/bids/{bid_id}/company-summary/extract",
-            json={"company_name": "Flughafen Stuttgart GmbH"}
+            f"/bids/{bid_id}/company-summary/extract", json={"company_name": "Flughafen Stuttgart GmbH"}
         )
         assert res_extract.status_code == 200
         summary_extracted = res_extract.json()
@@ -42,8 +41,7 @@ async def test_company_summary_formatted_uuid_36_chars():
     async with api_client() as client:
         uuid_36 = "ed875469-2973-4029-ad66-46cb1776f58c"
         res_extract = await client.post(
-            f"/bids/{uuid_36}/company-summary/extract",
-            json={"company_name": "Flughafen Stuttgart GmbH"}
+            f"/bids/{uuid_36}/company-summary/extract", json={"company_name": "Flughafen Stuttgart GmbH"}
         )
         assert res_extract.status_code == 200
         summary_extracted = res_extract.json()
@@ -62,7 +60,9 @@ async def test_staged_pipeline_data_lineage_and_matrix_synthesis():
         company = "Flughafen Stuttgart GmbH"
 
         # Stage 1: Solvency & Legal Status
-        res1 = await client.post(f"/bids/{bid_id}/company-summary/extract?stage=1", json={"company_name": company, "is_aor": True})
+        res1 = await client.post(
+            f"/bids/{bid_id}/company-summary/extract?stage=1", json={"company_name": company, "is_aor": True}
+        )
         assert res1.status_code == 200
         d1 = res1.json()
         assert d1["financial_solvency_badges"]["solvency_status"] == "AÖR Öffentliche Hand (Keine Registerwarnung)"
@@ -91,7 +91,7 @@ async def test_staged_pipeline_data_lineage_and_matrix_synthesis():
 
         # Assert Data Lineage in Category Rationales
         cat_map = {c["category"]: c for c in matrix["categories"]}
-        
+
         # Category 2 (Solvency) must reference Stage 1 credit status
         solvency_cat = cat_map["Finanzielle Stabilität & Bonität"]
         assert "AAA" in solvency_cat["rationale"] or "Bonität" in solvency_cat["rationale"]
@@ -102,7 +102,11 @@ async def test_staged_pipeline_data_lineage_and_matrix_synthesis():
 
         # Category 4 (Compliance) must reference Stage 1 AÖR legal status & compliance
         compliance_cat = cat_map["EVB-IT & Compliance-Risiko"]
-        assert "EVB-IT" in compliance_cat["rationale"] or "Compliance" in compliance_cat["rationale"] or "Rechtliche" in compliance_cat["rationale"]
+        assert (
+            "EVB-IT" in compliance_cat["rationale"]
+            or "Compliance" in compliance_cat["rationale"]
+            or "Rechtliche" in compliance_cat["rationale"]
+        )
 
 
 @pytest.mark.asyncio
@@ -110,10 +114,7 @@ async def test_no_hardcoded_dummy_data_when_real_records_exist():
     """Verify that when real company data exists in DB, company summary uses real data rather than hardcoded dummy values."""
     async with api_client() as client:
         company_name = "Bayerische Eisenbahngesellschaft mbH"
-        res = await client.post(
-            "/bids/test-no-dummy-bid/company-summary/extract",
-            json={"company_name": company_name}
-        )
+        res = await client.post("/bids/test-no-dummy-bid/company-summary/extract", json={"company_name": company_name})
         assert res.status_code == 200
         data = res.json()
 
@@ -122,6 +123,3 @@ async def test_no_hardcoded_dummy_data_when_real_records_exist():
         # Ensure company summary reflects real company name
         assert data["company_name"] == company_name
         assert company_name in data["short_summary"]
-
-
-

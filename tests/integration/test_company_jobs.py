@@ -258,5 +258,3 @@ async def test_kununu_jobs_endpoint_filters_out_arbeitsagentur_and_bund_jobs():
                 url_val = (j.get("url") or "").lower()
                 assert "arbeitsagentur" not in src and "jobboerse" not in src
                 assert "arbeitsagentur" not in url_val and "jobboerse" not in url_val
-
-

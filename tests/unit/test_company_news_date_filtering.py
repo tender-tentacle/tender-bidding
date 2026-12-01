@@ -7,6 +7,7 @@ def normalize_news_date(val: str | None) -> str:
     s = str(val).strip()
     # Check DD.MM.YYYY
     import re
+
     m_de = re.match(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})", s)
     if m_de:
         day, month, year = m_de.groups()
@@ -17,6 +18,7 @@ def normalize_news_date(val: str | None) -> str:
         year, month, day = m_iso.groups()
         return f"{year}-{int(month):02d}-{int(day):02d}"
     return s[:10]
+
 
 def filter_and_sort_news_articles(scraped_articles: list[dict], cutoff_days: int = 730) -> list[dict]:
     cutoff_date = (datetime.now(UTC) - timedelta(days=cutoff_days)).strftime("%Y-%m-%d")
@@ -44,15 +46,17 @@ def test_normalize_news_date_german_format():
     assert normalize_news_date("14.02.2025") == "2025-02-14"
     assert normalize_news_date("01.05.2024") == "2024-05-01"
 
+
 def test_normalize_news_date_iso_and_timestamps():
     assert normalize_news_date("2025-03-10T14:30:00+01:00") == "2025-03-10"
     assert normalize_news_date("2024/11/20") == "2024-11-20"
+
 
 def test_filter_news_articles_retains_older_and_german_dates():
     scraped = [
         {"title": "German Date News", "link": "https://tagesschau.de/1", "published_at": "14.02.2025"},
         {"title": "Recent ISO News", "link": "https://tagesschau.de/2", "published_at": "2026-08-10"},
-        {"title": "Last Year News", "link": "https://tagesschau.de/3", "published_at": "2025-01-15"}
+        {"title": "Last Year News", "link": "https://tagesschau.de/3", "published_at": "2025-01-15"},
     ]
     result = filter_and_sort_news_articles(scraped, cutoff_days=730)
     assert len(result) == 3

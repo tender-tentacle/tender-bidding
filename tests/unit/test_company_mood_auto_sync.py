@@ -53,4 +53,3 @@ async def test_auto_sync_moods_from_market_research():
     assert "Gutes Team" in (created[0].content or "")
     assert created[1].rating == 3.5
     assert db_mock.commit.called
-

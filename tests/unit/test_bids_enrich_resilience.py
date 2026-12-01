@@ -25,10 +25,7 @@ async def test_enrich_bid_requirements_string_lots_and_non_dict_raw_member():
         "customer": "Bundesministerium des Innern",
         "source_system": "Group",
         "lots": ["Lot 1", "Lot 2"],  # List of strings instead of dicts
-        "members": [
-            "tender-member-id-1",
-            {"id": "tender-member-id-2", "title": "Member 2", "description": "Desc"}
-        ],
+        "members": ["tender-member-id-1", {"id": "tender-member-id-2", "title": "Member 2", "description": "Desc"}],
         "attachments": [],
     }
 
@@ -49,7 +46,7 @@ async def test_enrich_bid_requirements_string_lots_and_non_dict_raw_member():
         {
             "date": "2026-09-01T12:00:00Z",
             "kind": "submission_deadline_extended_extra_long_kind_name",  # > 20 chars
-            "source_link": "https://example.com/notice"
+            "source_link": "https://example.com/notice",
         }
     ]
 

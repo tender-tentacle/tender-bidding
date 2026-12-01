@@ -36,10 +36,7 @@ async def test_flughafen_muenchen_gmbh_tagesschau_news_scan():
         bid_id = "bid-flughafen-muenchen-001"
         company_name = "Flughafen München GmbH"
 
-        res = await client.post(
-            f"/bids/{bid_id}/company-summary/extract",
-            json={"company_name": company_name}
-        )
+        res = await client.post(f"/bids/{bid_id}/company-summary/extract", json={"company_name": company_name})
         assert res.status_code == 200
         data = res.json()
 
@@ -56,10 +53,7 @@ async def test_bundesrepublik_deutschland_vertreten_durch_tagesschau_news_scan()
         bid_id = "bid-bundesrepublik-001"
         company_name = "Bundesrepublik Deutschland, vertreten durch das Bundesministerium des Innern, vertreten durch das Beschaffungsamt des BMI"
 
-        res = await client.post(
-            f"/bids/{bid_id}/company-summary/extract",
-            json={"company_name": company_name}
-        )
+        res = await client.post(f"/bids/{bid_id}/company-summary/extract", json={"company_name": company_name})
         assert res.status_code == 200
         data = res.json()
 

@@ -93,6 +93,7 @@ async def get_company_salaries(company_id: str, db: AsyncSession = Depends(get_d
     Get company salary job titles for a specific company ordered by number of people using that title (sample_count DESC).
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     clean_id = company_id.split(",")[0].split("(")[0].strip().lower()
     short_id = re.sub(r"\b(GmbH|AG|SE|Co\.|KG|Ltd\.|Inc\.|Corp\.)\b", "", clean_id, flags=re.IGNORECASE).strip()
@@ -116,6 +117,7 @@ async def get_company_kununu_jobs(company_id: str, db: AsyncSession = Depends(ge
     Get open Kununu job postings for a specific company.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     clean_id = company_id.split(",")[0].split("(")[0].strip().lower()
     short_id = re.sub(r"\b(GmbH|AG|SE|Co\.|KG|Ltd\.|Inc\.|Corp\.)\b", "", clean_id, flags=re.IGNORECASE).strip()
@@ -143,7 +145,9 @@ async def auto_sync_moods_from_market_research(company_id: str, db: AsyncSession
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.get(target_url)
             if resp.status_code != 200:
-                logger.info(f"Could not fetch kununu data for {company_id} from market-research: HTTP {resp.status_code}")
+                logger.info(
+                    f"Could not fetch kununu data for {company_id} from market-research: HTTP {resp.status_code}"
+                )
                 return []
             data = resp.json()
     except Exception as e:
@@ -156,10 +160,7 @@ async def auto_sync_moods_from_market_research(company_id: str, db: AsyncSession
     # Process Kununu reviews
     kununu_data = data.get("kununu", {}) if isinstance(data, dict) else {}
     kununu_comments = (
-        kununu_data.get("comments")
-        or kununu_data.get("employee_moods")
-        or kununu_data.get("reviews")
-        or []
+        kununu_data.get("comments") or kununu_data.get("employee_moods") or kununu_data.get("reviews") or []
     )
     kununu_meta = kununu_data.get("metadata", {}) or {}
     kununu_overall = kununu_meta.get("overall_score")
@@ -260,6 +261,7 @@ async def get_company_mood(company_id: str, db: AsyncSession = Depends(get_db)):
     If no records exist in DB, auto-syncs from market-research.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     clean_id = company_id.split(",")[0].split("(")[0].strip().lower()
     short_id = re.sub(r"\b(GmbH|AG|SE|Co\.|KG|Ltd\.|Inc\.|Corp\.)\b", "", clean_id, flags=re.IGNORECASE).strip()
@@ -337,7 +339,6 @@ def clean_glassdoor_url(url: str | None) -> str | None:
         return None
 
 
-
 @router.post("/company/{company_id}/mood/scrape", response_model=list[CompanyMoodSchema])
 async def manual_scrape_company_mood(company_id: str, request: ScrapeMoodRequest, db: AsyncSession = Depends(get_db)):
     """
@@ -345,6 +346,7 @@ async def manual_scrape_company_mood(company_id: str, request: ScrapeMoodRequest
     Requires an explicit kununu.com or glassdoor.com/de URL. Never scrapes without a URL.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
 
     raw_url = (request.url or "").strip().lower()
@@ -412,6 +414,7 @@ async def manual_scrape_company_mood(company_id: str, request: ScrapeMoodRequest
             }
 
             from core.config import CRAWLING_MS_URL
+
             base_crawling_url = (CRAWLING_MS_URL or os.getenv("CRAWLING_URL", "http://localhost:8001")).rstrip("/")
             crawling_endpoints = [
                 f"{base_crawling_url}/api/v1/scrape/{platform_name}",
@@ -427,11 +430,15 @@ async def manual_scrape_company_mood(company_id: str, request: ScrapeMoodRequest
             scraped_payload = None
             for ep in unique_crawling_endpoints:
                 try:
-                    logger.info(f"Attempting direct {platform_name.capitalize()} HTML scrape for {company_id} via {ep}...")
+                    logger.info(
+                        f"Attempting direct {platform_name.capitalize()} HTML scrape for {company_id} via {ep}..."
+                    )
                     res = await client.post(ep, json=crawling_payload)
                     if res.status_code == 200:
                         body = res.json()
-                        if isinstance(body, dict) and (body.get("comments") or body.get("metadata") or body.get("salaries")):
+                        if isinstance(body, dict) and (
+                            body.get("comments") or body.get("metadata") or body.get("salaries")
+                        ):
                             scraped_payload = body
                             break
                 except Exception as req_err:
@@ -442,7 +449,10 @@ async def manual_scrape_company_mood(company_id: str, request: ScrapeMoodRequest
                 if records:
                     logger.info(f"Returning {len(records)} cached records after HTML scrape returned no data.")
                     return records
-                raise HTTPException(status_code=502, detail=f"{platform_name.capitalize()} HTML scraper failed or returned empty payload.")
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"{platform_name.capitalize()} HTML scraper failed or returned empty payload.",
+                )
 
             payload = scraped_payload if isinstance(scraped_payload, dict) else {"comments": scraped_payload}
             scraped_comments = payload.get("comments", [])
@@ -454,6 +464,7 @@ async def manual_scrape_company_mood(company_id: str, request: ScrapeMoodRequest
             raise
         except Exception as e:
             import traceback
+
             logger.error(f"Scraping failed or blocked for {company_id}: {e}\n{traceback.format_exc()}")
             if records:
                 return records
@@ -461,12 +472,14 @@ async def manual_scrape_company_mood(company_id: str, request: ScrapeMoodRequest
 
     new_moods = []
     for comment in scraped_comments:
-        raw_hash = comment.get("comment_hash") or f"{comment.get('title')}_{comment.get('content')}_{comment.get('published_date')}"
+        raw_hash = (
+            comment.get("comment_hash")
+            or f"{comment.get('title')}_{comment.get('content')}_{comment.get('published_date')}"
+        )
         comment_hash = hashlib.sha256(f"{company_id}_{raw_hash}".encode()).hexdigest()
 
         stmt_check = select(CompanyMood).where(
-            CompanyMood.comment_hash == comment_hash,
-            CompanyMood.company_id == company_id
+            CompanyMood.comment_hash == comment_hash, CompanyMood.company_id == company_id
         )
         res = await db.execute(stmt_check)
         existing = res.scalars().first()
@@ -525,9 +538,7 @@ async def manual_scrape_company_mood(company_id: str, request: ScrapeMoodRequest
             if not s_title:
                 continue
             s_hash = sal.get("hash") or hashlib.sha256(f"{company_id}_{s_title}".encode()).hexdigest()
-            res_sal = await db.execute(
-                select(CompanySalaryEntry).where(CompanySalaryEntry.hash == s_hash)
-            )
+            res_sal = await db.execute(select(CompanySalaryEntry).where(CompanySalaryEntry.hash == s_hash))
             existing_sal = res_sal.scalars().first()
             if existing_sal:
                 existing_sal.company_id = company_id
@@ -555,9 +566,7 @@ async def manual_scrape_company_mood(company_id: str, request: ScrapeMoodRequest
             if not j_title or not j_url:
                 continue
             j_hash = j.get("hash") or hashlib.sha256(f"{company_id}_{j_title}_{j_url}".encode()).hexdigest()
-            res_j = await db.execute(
-                select(CompanyJobEntry).where(CompanyJobEntry.hash == j_hash)
-            )
+            res_j = await db.execute(select(CompanyJobEntry).where(CompanyJobEntry.hash == j_hash))
             existing_j = res_j.scalars().first()
             if existing_j:
                 existing_j.company_id = company_id
@@ -586,7 +595,9 @@ async def manual_scrape_company_mood(company_id: str, request: ScrapeMoodRequest
 
     try:
         await db.commit()
-        logger.info(f"Successfully committed {len(new_moods)} comments, {len(scraped_salaries)} salary entries & {len(scraped_jobs)} jobs for {company_id}.")
+        logger.info(
+            f"Successfully committed {len(new_moods)} comments, {len(scraped_salaries)} salary entries & {len(scraped_jobs)} jobs for {company_id}."
+        )
     except Exception as e:
         logger.error(f"Error saving Kununu comments for {company_id}: {e}")
         await db.rollback()
@@ -662,6 +673,7 @@ class IngestPayload(BaseModel):
     The browser fetches Kununu from the user's residential IP (bypassing WAF),
     parses locally, then POSTs here to persist.
     """
+
     metadata: IngestMetadataSchema = IngestMetadataSchema()
     comments: list[IngestCommentSchema] = []
     salaries: list[IngestSalarySchema] = []
@@ -676,6 +688,7 @@ async def ingest_browser_crawl(
     db: AsyncSession = Depends(get_db),
 ):
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     """
     Accepts pre-parsed Kununu data from the browser-relay local proxy.
@@ -842,9 +855,7 @@ async def ingest_browser_crawl(
     except Exception as exc:
         logger.warning(f"On-the-fly SCARF enrichment failed after ingest for '{company_id}': {exc}")
 
-    result = await db.execute(
-        select(CompanyMood).where(func.lower(CompanyMood.company_id) == company_id.lower())
-    )
+    result = await db.execute(select(CompanyMood).where(func.lower(CompanyMood.company_id) == company_id.lower()))
     return result.scalars().all()
 
 
@@ -854,6 +865,7 @@ async def delete_company_mood(company_id: str, db: AsyncSession = Depends(get_db
     Purge cached Kununu employee mood, salary entries, and job postings for a company.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     clean_id = company_id.split(",")[0].split("(")[0].strip().lower()
     short_id = re.sub(r"\b(GmbH|AG|SE|Co\.|KG|Ltd\.|Inc\.|Corp\.)\b", "", clean_id, flags=re.IGNORECASE).strip()
@@ -889,15 +901,13 @@ async def delete_company_mood(company_id: str, db: AsyncSession = Depends(get_db
 
 
 @router.post("/company/{company_id}/mood/enrich-scarf", response_model=dict)
-async def enrich_company_mood_scarf(
-    company_id: str,
-    db: AsyncSession = Depends(get_db)
-):
+async def enrich_company_mood_scarf(company_id: str, db: AsyncSession = Depends(get_db)):
     """
     Triggers AI SCARF model enrichment for all un-analyzed Kununu comments of a company.
     Calculates 5 SCARF dimension scores (0-100) per comment and persists them in DB.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     clean_id = company_id.split(",")[0].split("(")[0].strip().lower()
     short_id = re.sub(r"\b(GmbH|AG|SE|Co\.|KG|Ltd\.|Inc\.|Corp\.)\b", "", clean_id, flags=re.IGNORECASE).strip()
@@ -921,24 +931,27 @@ async def enrich_company_mood_scarf(
                 "total_comments": 0,
                 "analyzed_count": 0,
                 "waiting_count": 0,
-                "moods": []
+                "moods": [],
             }
 
     # Call AI MS /api/v1/enrich/scarf or local extractor fallback
     comment_inputs = []
     for m in moods:
         c_id = m.comment_hash or str(m.id)
-        comment_inputs.append({
-            "id": c_id,
-            "title": m.title or "",
-            "content": m.content or m.summary_text or "",
-            "rating": m.rating or m.overall_score or 3.0
-        })
+        comment_inputs.append(
+            {
+                "id": c_id,
+                "title": m.title or "",
+                "content": m.content or m.summary_text or "",
+                "rating": m.rating or m.overall_score or 3.0,
+            }
+        )
 
     # Fetch configurable versioned prompt template from bidding prompt_config
     prompt_template = None
     try:
         from services.prompt_config import current_template
+
         prompt_template = await current_template(db, "bidding_scarf_enrichment")
     except Exception as exc:
         logger.debug(f"Could not load bidding_scarf_enrichment prompt template: {exc}")
@@ -947,11 +960,7 @@ async def enrich_company_mood_scarf(
     async with httpx.AsyncClient(timeout=30.0) as client:
         try:
             ai_res = await client.post(
-                f"{AI_URL}/api/v1/enrich/scarf",
-                json={
-                    "comments": comment_inputs,
-                    "prompt_template": prompt_template
-                }
+                f"{AI_URL}/api/v1/enrich/scarf", json={"comments": comment_inputs, "prompt_template": prompt_template}
             )
             if ai_res.status_code == 200:
                 data = ai_res.json()
@@ -987,15 +996,15 @@ async def enrich_company_mood_scarf(
             updated_count += 1
         elif extract_scarf_dimensions:
             local_res = extract_scarf_dimensions(
-                title=m.title,
-                content=m.content or m.summary_text,
-                rating=m.rating or m.overall_score or 3.0
+                title=m.title, content=m.content or m.summary_text, rating=m.rating or m.overall_score or 3.0
             )
             if local_res and isinstance(local_res, dict):
                 m.scarf_status = float(local_res["status"]) if local_res.get("status") is not None else None
                 m.scarf_certainty = float(local_res["certainty"]) if local_res.get("certainty") is not None else None
                 m.scarf_autonomy = float(local_res["autonomy"]) if local_res.get("autonomy") is not None else None
-                m.scarf_relatedness = float(local_res["relatedness"]) if local_res.get("relatedness") is not None else None
+                m.scarf_relatedness = (
+                    float(local_res["relatedness"]) if local_res.get("relatedness") is not None else None
+                )
                 m.scarf_fairness = float(local_res["fairness"]) if local_res.get("fairness") is not None else None
                 m.scarf_primary_threat = local_res.get("primary_threat")
                 m.scarf_primary_reward = local_res.get("primary_reward")
@@ -1014,5 +1023,5 @@ async def enrich_company_mood_scarf(
         "analyzed_count": len(moods),
         "waiting_count": 0,
         "updated_count": updated_count,
-        "moods": [CompanyMoodSchema.model_validate(m).model_dump(mode="json") for m in moods]
+        "moods": [CompanyMoodSchema.model_validate(m).model_dump(mode="json") for m in moods],
     }

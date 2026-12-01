@@ -19,8 +19,9 @@ MOCK_SUBSIDY_ITEM = {
     "amount_eur": 450000.0,
     "approval_year": 2025,
     "source_url": "https://govdata.de/subsidies/sub-1",
-    "description": "Gefördertes Dekarbonisierungsprojekt"
+    "description": "Gefördertes Dekarbonisierungsprojekt",
 }
+
 
 @pytest.mark.asyncio
 async def test_get_company_subsidies_router_path_resolves():

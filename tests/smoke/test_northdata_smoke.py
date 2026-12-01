@@ -21,7 +21,7 @@ class TestNorthDataSmoke(unittest.TestCase):
         # 2. GET Company North Data for MHP
         get_resp = requests.get(f"{self.BASE_URL}/api/v1/company/MHP/northdata", timeout=10)
         self.assertEqual(get_resp.status_code, 200, f"GET North Data failed with status {get_resp.status_code}")
-        
+
         data = get_resp.json()
         self.assertIsInstance(data, dict)
         self.assertEqual(data.get("company_id"), "MHP")

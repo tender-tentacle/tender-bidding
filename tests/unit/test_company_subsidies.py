@@ -18,8 +18,9 @@ MOCK_SUBSIDY_ITEM = {
     "amount_eur": 450000.0,
     "approval_year": 2025,
     "source_url": "https://govdata.de/subsidies/sub-1",
-    "description": "Gefördertes Dekarbonisierungsprojekt"
+    "description": "Gefördertes Dekarbonisierungsprojekt",
 }
+
 
 @pytest.mark.asyncio
 async def test_get_company_subsidies_endpoint():
@@ -30,12 +31,14 @@ async def test_get_company_subsidies_endpoint():
         first = data[0]
         assert hasattr(first, "project_title") or "project_title" in first
 
+
 @pytest.mark.asyncio
 async def test_scrape_company_subsidies_endpoint():
     with patch("api.v1.company_subsidies.scrape_company_subsidies_on_the_fly", return_value=[MOCK_SUBSIDY_ITEM]):
         data = await scrape_company_subsidies(company_name="Flughafen Stuttgart GmbH")
         assert isinstance(data, list)
         assert len(data) >= 1
+
 
 @pytest.mark.asyncio
 async def test_get_company_subsidies_empty():

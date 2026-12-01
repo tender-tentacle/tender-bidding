@@ -1,5 +1,3 @@
-
-
 def test_conditional_deletion_logic_rule():
     """
     Verifies that deletion of old ratings only occurs when new live data is successfully crawled,

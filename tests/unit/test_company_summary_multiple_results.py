@@ -21,7 +21,13 @@ async def test_company_summary_handles_multiple_bid_results():
 
     async with SessionLocal() as db:
         # Row 1: id == target_id
-        b1 = Bid(id=target_id, source_ref=f"ref-1-{uuid.uuid4()}", enriching_id="enrich-1", title="Duplicate Bid 1", status="draft")
+        b1 = Bid(
+            id=target_id,
+            source_ref=f"ref-1-{uuid.uuid4()}",
+            enriching_id="enrich-1",
+            title="Duplicate Bid 1",
+            status="draft",
+        )
         # Row 2: source_ref == target_id
         b2 = Bid(id=other_id, source_ref=target_id, enriching_id="enrich-2", title="Duplicate Bid 2", status="draft")
         db.add_all([b1, b2])
@@ -34,7 +40,6 @@ async def test_company_summary_handles_multiple_bid_results():
 
         # POST company-summary/extract with target_id
         res_extract = await client.post(
-            f"/bids/{target_id}/company-summary/extract",
-            json={"company_name": "Test Duplicates GmbH"}
+            f"/bids/{target_id}/company-summary/extract", json={"company_name": "Test Duplicates GmbH"}
         )
         assert res_extract.status_code == 200, f"Expected 200 OK, got {res_extract.status_code}: {res_extract.text}"

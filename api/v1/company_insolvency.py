@@ -37,6 +37,7 @@ async def get_company_insolvency(company_id: str, db: AsyncSession = Depends(get
     If no recent data is found (last 30 days), it will trigger the scraper.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     thirty_days_ago = datetime.now(UTC) - timedelta(days=30)
 

@@ -17,7 +17,7 @@ async def test_run_deep_research_company_news_parsing(mocker):
                 "sentiment_score": 85,
                 "sentiment_label": "Positiv",
                 "sentiment_rationale": "High revenue growth reported",
-                "key_topics": ["IT Consulting", "Growth"]
+                "key_topics": ["IT Consulting", "Growth"],
             }
         ],
         "company_blog": [
@@ -29,19 +29,14 @@ async def test_run_deep_research_company_news_parsing(mocker):
                 "sentiment_score": 90,
                 "sentiment_label": "Positiv",
                 "sentiment_rationale": "Innovative AI strategy showcase",
-                "key_topics": ["AI", "Logistics"]
+                "key_topics": ["AI", "Logistics"],
             }
-        ]
+        ],
     }
 
     mock_response = mocker.MagicMock()
     mock_response.status_code = 200
-    mock_response.json.return_value = {
-        "status": "success",
-        "data": {
-            "raw_output": mock_raw_output
-        }
-    }
+    mock_response.json.return_value = {"status": "success", "data": {"raw_output": mock_raw_output}}
 
     with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
         mock_post.return_value = mock_response

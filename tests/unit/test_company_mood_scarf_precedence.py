@@ -1,5 +1,4 @@
-"""Unit test: Verify individual comment rating precedence (m.rating) over company overall score (m.overall_score) during SCARF enrichment.
-"""
+"""Unit test: Verify individual comment rating precedence (m.rating) over company overall score (m.overall_score) during SCARF enrichment."""
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -11,7 +10,7 @@ from models.bid import CompanyMood
 @pytest.mark.asyncio
 async def test_scarf_enrichment_uses_individual_comment_rating_over_overall_score():
     """Ensure that a 1.0-star review with company overall_score=4.0 passes rating=1.0 to SCARF extraction, resulting in low SCARF scores."""
-    
+
     # 1. Create a 1.0 star comment where company-wide overall_score is 4.0
     mood = CompanyMood(
         id=101,
@@ -19,8 +18,8 @@ async def test_scarf_enrichment_uses_individual_comment_rating_over_overall_scor
         comment_hash="hash-1star",
         title="Auf dem absteigenden Ast",
         content="Schlechte Führung, Ellenbogenmentalität und Ungleichbehandlung.",
-        rating=1.0,           # Individual comment rating (1.0 stars)
-        overall_score=4.0,    # Company overall average score (4.0 stars)
+        rating=1.0,  # Individual comment rating (1.0 stars)
+        overall_score=4.0,  # Company overall average score (4.0 stars)
     )
 
     db_mock = AsyncMock()
@@ -66,10 +65,12 @@ async def test_scarf_enrichment_uses_individual_comment_rating_over_overall_scor
     assert captured_payload is not None
     assert "comments" in captured_payload
     sent_comment = captured_payload["comments"][0]
-    
+
     # CRITICAL ASSERTION: The sent rating MUST be 1.0 (m.rating), NOT 4.0 (m.overall_score)
-    assert sent_comment["rating"] == 1.0, f"Expected rating=1.0 from individual comment, got rating={sent_comment['rating']}"
-    
+    assert sent_comment["rating"] == 1.0, (
+        f"Expected rating=1.0 from individual comment, got rating={sent_comment['rating']}"
+    )
+
     # Assert SCARF status score saved on mood object reflects 1.0 star low score (20.0), NOT high score (80.0)
     assert mood.scarf_status == 20.0
     assert mood.scarf_fairness == 10.0

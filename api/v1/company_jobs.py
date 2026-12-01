@@ -39,19 +39,21 @@ async def get_company_arbeitsagentur_jobs(company_id: str, db: AsyncSession = De
     If no recent data is found (last 30 days), auto-triggers the Arbeitsagentur scraper.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     thirty_days_ago = datetime.now(UTC) - timedelta(days=30)
 
     stmt = select(CompanyJobEntry).where(
-        (func.lower(CompanyJobEntry.company_id) == company_id.lower()) |
-        (func.lower(CompanyJobEntry.company_id).contains(company_id.lower())),
-        (CompanyJobEntry.crawled_date >= thirty_days_ago) | (CompanyJobEntry.crawled_date.is_(None))
+        (func.lower(CompanyJobEntry.company_id) == company_id.lower())
+        | (func.lower(CompanyJobEntry.company_id).contains(company_id.lower())),
+        (CompanyJobEntry.crawled_date >= thirty_days_ago) | (CompanyJobEntry.crawled_date.is_(None)),
     )
     result = await db.execute(stmt)
     entries = result.scalars().all()
 
     ba_entries = [
-        e for e in entries
+        e
+        for e in entries
         if e.source_url and ("arbeitsagentur" in e.source_url.lower() or "jobboerse" in e.source_url.lower())
     ]
 
@@ -68,6 +70,7 @@ async def scrape_company_arbeitsagentur_jobs(company_id: str, db: AsyncSession =
     Manually scrape Arbeitsagentur Jobsuche API on-the-fly for a specific company and save results to Bidding MS.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     search_query = re.sub(r"\(.*?\)", "", company_id)
     search_query = re.sub(r"\b(GmbH|AG|SE|Co\.|KG|Ltd\.|Inc\.|Corp\.)\b", "", search_query, flags=re.IGNORECASE)
@@ -79,8 +82,7 @@ async def scrape_company_arbeitsagentur_jobs(company_id: str, db: AsyncSession =
     async with httpx.AsyncClient(timeout=30.0) as client:
         try:
             crawling_response = await client.post(
-                f"{CRAWLING_MS_URL}/api/v1/scrape/jobsuche",
-                json={"query": search_query}
+                f"{CRAWLING_MS_URL}/api/v1/scrape/jobsuche", json={"query": search_query}
             )
             if crawling_response.status_code == 200:
                 scraped_entries = crawling_response.json() or []
@@ -90,7 +92,12 @@ async def scrape_company_arbeitsagentur_jobs(company_id: str, db: AsyncSession =
                 import importlib.util
                 import os
 
-                crawling_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../tender-crawling/core/scrapers/jobsuche/on_the_fly_scraper.py"))
+                crawling_path = os.path.abspath(
+                    os.path.join(
+                        os.path.dirname(__file__),
+                        "../../../tender-crawling/core/scrapers/jobsuche/on_the_fly_scraper.py",
+                    )
+                )
                 if os.path.exists(crawling_path):
                     spec = importlib.util.spec_from_file_location("on_the_fly_scraper", crawling_path)
                     mod = importlib.util.module_from_spec(spec)
@@ -108,8 +115,11 @@ async def scrape_company_arbeitsagentur_jobs(company_id: str, db: AsyncSession =
         if not entry_hash:
             continue
         stmt_check = select(CompanyJobEntry).where(
-            (CompanyJobEntry.hash == entry_hash) |
-            ((func.lower(CompanyJobEntry.company_id) == company_id.lower()) & (CompanyJobEntry.title == entry.get("title")))
+            (CompanyJobEntry.hash == entry_hash)
+            | (
+                (func.lower(CompanyJobEntry.company_id) == company_id.lower())
+                & (CompanyJobEntry.title == entry.get("title"))
+            )
         )
         res = await db.execute(stmt_check)
         existing = res.scalars().first()
@@ -154,14 +164,15 @@ async def scrape_company_arbeitsagentur_jobs(company_id: str, db: AsyncSession =
 
     thirty_days_ago = datetime.now(UTC) - timedelta(days=30)
     stmt = select(CompanyJobEntry).where(
-        (func.lower(CompanyJobEntry.company_id) == company_id.lower()) |
-        (func.lower(CompanyJobEntry.company_id).contains(company_id.lower())),
-        (CompanyJobEntry.crawled_date >= thirty_days_ago) | (CompanyJobEntry.crawled_date.is_(None))
+        (func.lower(CompanyJobEntry.company_id) == company_id.lower())
+        | (func.lower(CompanyJobEntry.company_id).contains(company_id.lower())),
+        (CompanyJobEntry.crawled_date >= thirty_days_ago) | (CompanyJobEntry.crawled_date.is_(None)),
     )
     result = await db.execute(stmt)
     entries = result.scalars().all()
     return [
-        e for e in entries
+        e
+        for e in entries
         if e.source_url and ("arbeitsagentur" in e.source_url.lower() or "jobboerse" in e.source_url.lower())
     ]
 
@@ -173,19 +184,21 @@ async def get_company_servicebund_jobs(company_id: str, db: AsyncSession = Depen
     If no recent data is found (last 30 days), auto-triggers the service.bund.de scraper.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     thirty_days_ago = datetime.now(UTC) - timedelta(days=30)
 
     stmt = select(CompanyJobEntry).where(
-        (func.lower(CompanyJobEntry.company_id) == company_id.lower()) |
-        (func.lower(CompanyJobEntry.company_id).contains(company_id.lower())),
-        (CompanyJobEntry.crawled_date >= thirty_days_ago) | (CompanyJobEntry.crawled_date.is_(None))
+        (func.lower(CompanyJobEntry.company_id) == company_id.lower())
+        | (func.lower(CompanyJobEntry.company_id).contains(company_id.lower())),
+        (CompanyJobEntry.crawled_date >= thirty_days_ago) | (CompanyJobEntry.crawled_date.is_(None)),
     )
     result = await db.execute(stmt)
     entries = result.scalars().all()
 
     sb_entries = [
-        e for e in entries
+        e
+        for e in entries
         if e.source_url and ("service.bund.de" in e.source_url.lower() or "bund.de" in e.source_url.lower())
     ]
 
@@ -202,6 +215,7 @@ async def scrape_company_servicebund_jobs(company_id: str, db: AsyncSession = De
     Manually scrape service.bund.de Stellenangebote on-the-fly for a specific company and save results to Bidding MS.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     search_query = re.sub(r"\(.*?\)", "", company_id)
     search_query = re.sub(r"\b(GmbH|AG|SE|Co\.|KG|Ltd\.|Inc\.|Corp\.)\b", "", search_query, flags=re.IGNORECASE)
@@ -213,8 +227,7 @@ async def scrape_company_servicebund_jobs(company_id: str, db: AsyncSession = De
     async with httpx.AsyncClient(timeout=30.0) as client:
         try:
             crawling_response = await client.post(
-                f"{CRAWLING_MS_URL}/api/v1/scrape/servicebund_jobs",
-                json={"query": search_query or company_id}
+                f"{CRAWLING_MS_URL}/api/v1/scrape/servicebund_jobs", json={"query": search_query or company_id}
             )
             if crawling_response.status_code == 200:
                 scraped_entries = crawling_response.json() or []
@@ -224,7 +237,12 @@ async def scrape_company_servicebund_jobs(company_id: str, db: AsyncSession = De
                 import importlib.util
                 import os
 
-                crawling_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../tender-crawling/core/scrapers/jobs/servicebund/on_the_fly_scraper.py"))
+                crawling_path = os.path.abspath(
+                    os.path.join(
+                        os.path.dirname(__file__),
+                        "../../../tender-crawling/core/scrapers/jobs/servicebund/on_the_fly_scraper.py",
+                    )
+                )
                 if os.path.exists(crawling_path):
                     spec = importlib.util.spec_from_file_location("sb_on_the_fly_scraper", crawling_path)
                     mod = importlib.util.module_from_spec(spec)
@@ -242,12 +260,19 @@ async def scrape_company_servicebund_jobs(company_id: str, db: AsyncSession = De
         if not entry_hash:
             continue
         stmt_check = select(CompanyJobEntry).where(
-            (CompanyJobEntry.hash == entry_hash) |
-            ((func.lower(CompanyJobEntry.company_id) == company_id.lower()) & (CompanyJobEntry.title == entry.get("title")))
+            (CompanyJobEntry.hash == entry_hash)
+            | (
+                (func.lower(CompanyJobEntry.company_id) == company_id.lower())
+                & (CompanyJobEntry.title == entry.get("title"))
+            )
         )
         res = await db.execute(stmt_check)
         existing = res.scalars().first()
-        detail_url = entry.get("source_url") or entry.get("url") or "https://www.service.bund.de/Content/DE/Stellen/Suche/Formular.html"
+        detail_url = (
+            entry.get("source_url")
+            or entry.get("url")
+            or "https://www.service.bund.de/Content/DE/Stellen/Suche/Formular.html"
+        )
         desc = entry.get("description") or entry.get("field_of_activity") or entry.get("reference_number")
         if existing:
             if detail_url and existing.source_url != detail_url:
@@ -268,7 +293,9 @@ async def scrape_company_servicebund_jobs(company_id: str, db: AsyncSession = De
             title=entry.get("title"),
             location=entry.get("location"),
             employment_type=entry.get("employment_type") or entry.get("field_of_activity"),
-            published_date=entry.get("published_at") or entry.get("published_date") or entry.get("application_deadline"),
+            published_date=entry.get("published_at")
+            or entry.get("published_date")
+            or entry.get("application_deadline"),
             description=desc,
             url=detail_url,
             source_url=detail_url,
@@ -286,14 +313,15 @@ async def scrape_company_servicebund_jobs(company_id: str, db: AsyncSession = De
 
     thirty_days_ago = datetime.now(UTC) - timedelta(days=30)
     stmt = select(CompanyJobEntry).where(
-        (func.lower(CompanyJobEntry.company_id) == company_id.lower()) |
-        (func.lower(CompanyJobEntry.company_id).contains(company_id.lower())),
-        (CompanyJobEntry.crawled_date >= thirty_days_ago) | (CompanyJobEntry.crawled_date.is_(None))
+        (func.lower(CompanyJobEntry.company_id) == company_id.lower())
+        | (func.lower(CompanyJobEntry.company_id).contains(company_id.lower())),
+        (CompanyJobEntry.crawled_date >= thirty_days_ago) | (CompanyJobEntry.crawled_date.is_(None)),
     )
     result = await db.execute(stmt)
     entries = result.scalars().all()
     return [
-        e for e in entries
+        e
+        for e in entries
         if e.source_url and ("service.bund.de" in e.source_url.lower() or "bund.de" in e.source_url.lower())
     ]
 
@@ -305,19 +333,21 @@ async def get_company_jobs(company_id: str, db: AsyncSession = Depends(get_db)):
     If no recent data is found (last 30 days), it will trigger the Kununu scraper.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     thirty_days_ago = datetime.now(UTC) - timedelta(days=30)
 
     stmt = select(CompanyJobEntry).where(
-        (func.lower(CompanyJobEntry.company_id) == company_id.lower()) |
-        (func.lower(CompanyJobEntry.company_id).contains(company_id.lower())),
-        (CompanyJobEntry.crawled_date >= thirty_days_ago) | (CompanyJobEntry.crawled_date.is_(None))
+        (func.lower(CompanyJobEntry.company_id) == company_id.lower())
+        | (func.lower(CompanyJobEntry.company_id).contains(company_id.lower())),
+        (CompanyJobEntry.crawled_date >= thirty_days_ago) | (CompanyJobEntry.crawled_date.is_(None)),
     )
     result = await db.execute(stmt)
     entries = result.scalars().all()
 
     kununu_entries = [
-        e for e in entries
+        e
+        for e in entries
         if (e.source_url and "kununu" in e.source_url.lower()) or (e.url and "kununu" in e.url.lower())
     ]
 
@@ -388,14 +418,30 @@ async def get_company_jobs(company_id: str, db: AsyncSession = Depends(get_db)):
 
     result = await db.execute(
         select(CompanyJobEntry).where(
-            (func.lower(CompanyJobEntry.company_id) == company_id.lower()) |
-            (func.lower(CompanyJobEntry.company_id).contains(company_id.lower()))
+            (func.lower(CompanyJobEntry.company_id) == company_id.lower())
+            | (func.lower(CompanyJobEntry.company_id).contains(company_id.lower()))
         )
     )
     entries = result.scalars().all()
     return [
-        e for e in entries
-        if not (e.source_url and ("arbeitsagentur" in e.source_url.lower() or "jobboerse" in e.source_url.lower() or "bund.de" in e.source_url.lower() or "service.bund.de" in e.source_url.lower()))
-        and not (e.url and ("arbeitsagentur" in e.url.lower() or "jobboerse" in e.url.lower() or "bund.de" in e.url.lower() or "service.bund.de" in e.url.lower()))
+        e
+        for e in entries
+        if not (
+            e.source_url
+            and (
+                "arbeitsagentur" in e.source_url.lower()
+                or "jobboerse" in e.source_url.lower()
+                or "bund.de" in e.source_url.lower()
+                or "service.bund.de" in e.source_url.lower()
+            )
+        )
+        and not (
+            e.url
+            and (
+                "arbeitsagentur" in e.url.lower()
+                or "jobboerse" in e.url.lower()
+                or "bund.de" in e.url.lower()
+                or "service.bund.de" in e.url.lower()
+            )
+        )
     ]
-

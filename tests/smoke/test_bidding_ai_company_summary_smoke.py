@@ -30,14 +30,10 @@ async def test_e2e_bidding_to_ai_service_company_summary_flow():
     async with api_client() as client:
         # Step 1: Trigger extraction via Bidding MS API
         extract_resp = await client.post(
-            f"/bids/{bid_id}/company-summary/extract",
-            json={
-                "company_name": company_name,
-                "is_aor": True
-            }
+            f"/bids/{bid_id}/company-summary/extract", json={"company_name": company_name, "is_aor": True}
         )
         assert extract_resp.status_code == 200, f"Extraction failed with status {extract_resp.status_code}"
-        
+
         summary = extract_resp.json()
 
         # Step 2: Validate 6-part executive intelligence structure
@@ -68,7 +64,7 @@ async def test_e2e_bidding_to_ai_service_company_summary_flow():
         # Step 6: Verify Database Retrieval Endpoint
         get_resp = await client.get(f"/bids/{bid_id}/company-summary")
         assert get_resp.status_code == 200, f"GET /company-summary failed with status {get_resp.status_code}"
-        
+
         cached_summary = get_resp.json()
         assert cached_summary["bid_id"] == bid_id
         assert cached_summary["short_summary"] == summary["short_summary"]
@@ -93,20 +89,21 @@ async def test_ai_service_connector_relay_contract():
     async def mock_post(url, json=None, **kwargs):
         assert "/api/inference" in url
         assert json["prompt_id"] in ["bidding_company_summary", "bidding_tender_metadata", "bidding_strategy"]
-        return MockAIResponse({
-            "status": "success",
-            "data": {
-                "short_summary": "Flughafen Stuttgart GmbH is a key public infrastructure buyer.",
-                "long_summary": "Comprehensive public procurement profile for Stuttgart Airport.",
-                "bid_manager_summary": "High EVB-IT compliance strictness."
+        return MockAIResponse(
+            {
+                "status": "success",
+                "data": {
+                    "short_summary": "Flughafen Stuttgart GmbH is a key public infrastructure buyer.",
+                    "long_summary": "Comprehensive public procurement profile for Stuttgart Airport.",
+                    "bid_manager_summary": "High EVB-IT compliance strictness.",
+                },
             }
-        })
+        )
 
     with patch("core.ai_client._sync_prompt", new=AsyncMock()):
         with patch("core.ai_client._configured_prompt", new=AsyncMock(return_value="Prompt template")):
             with patch("httpx.AsyncClient.post", new=AsyncMock(side_effect=mock_post)):
-                res = await real_ai.extract_tender_metadata({
-                    "title": "Green Hydrogen Investments",
-                    "company_name": "Flughafen Stuttgart GmbH"
-                })
+                res = await real_ai.extract_tender_metadata(
+                    {"title": "Green Hydrogen Investments", "company_name": "Flughafen Stuttgart GmbH"}
+                )
                 assert res is not None

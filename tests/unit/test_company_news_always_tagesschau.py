@@ -21,10 +21,10 @@ async def test_scrape_company_news_always_merges_tagesschau():
                 "sentiment_score": 75,
                 "sentiment_label": "Positive",
                 "sentiment_rationale": "Growth",
-                "key_topics": ["MHP"]
+                "key_topics": ["MHP"],
             }
         ],
-        "company_blog": []
+        "company_blog": [],
     }
 
     mock_tagesschau_resp = MagicMock()
@@ -35,7 +35,7 @@ async def test_scrape_company_news_always_merges_tagesschau():
                 "title": "Tagesschau MHP Presseecho",
                 "detailsweb": "https://www.tagesschau.de/mhp-1",
                 "teaserText": "Tagesschau teaser",
-                "date": "2026-08-10T10:00:00Z"
+                "date": "2026-08-10T10:00:00Z",
             }
         ]
     }
@@ -44,13 +44,15 @@ async def test_scrape_company_news_always_merges_tagesschau():
     mock_db.execute.return_value = MagicMock(scalars=lambda: MagicMock(all=lambda: []))
     mock_db.add = MagicMock()
 
-    with patch("api.v1.company_news.run_deep_research_company_news", new_callable=AsyncMock) as mock_dr, \
-         patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
+    with (
+        patch("api.v1.company_news.run_deep_research_company_news", new_callable=AsyncMock) as mock_dr,
+        patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get,
+    ):
         mock_dr.return_value = fake_deep_res
         mock_get.return_value = mock_tagesschau_resp
 
         res = await scrape_company_news(company_id, db=mock_db)
-        
+
         # Verify both Deep Research AND Tagesschau articles were returned
         titles = [getattr(item, "title", None) or item.get("title") for item in res]
         assert "MHP Deep Research Headline" in titles

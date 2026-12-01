@@ -21,6 +21,7 @@ async def get_company_reputation(company_id: str, db: AsyncSession = Depends(get
     Uses AI Connector as the primary search engine and caches results in DB for 30 days.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     company_name = company_id
 

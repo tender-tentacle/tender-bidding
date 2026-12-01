@@ -73,20 +73,24 @@ async def get_by_source_ref(db: AsyncSession, source_ref: str) -> Bid | None:
       >>> bid = await get_by_source_ref(db, "ted-2026-001234")
     """
     return (
-        await db.execute(
-            select(Bid)
-            .options(
-                selectinload(Bid.collaborators),
-                selectinload(Bid.checklist_items),
-                selectinload(Bid.documents),
-                selectinload(Bid.required_documents),
-                selectinload(Bid.key_dates),
+        (
+            await db.execute(
+                select(Bid)
+                .options(
+                    selectinload(Bid.collaborators),
+                    selectinload(Bid.checklist_items),
+                    selectinload(Bid.documents),
+                    selectinload(Bid.required_documents),
+                    selectinload(Bid.key_dates),
+                )
+                .where(or_(Bid.source_ref == source_ref, Bid.id == source_ref, Bid.enriching_id == source_ref))
+                .order_by(Bid.version.desc(), Bid.created_at.desc())
+                .execution_options(populate_existing=True)
             )
-            .where(or_(Bid.source_ref == source_ref, Bid.id == source_ref, Bid.enriching_id == source_ref))
-            .order_by(Bid.version.desc(), Bid.created_at.desc())
-            .execution_options(populate_existing=True)
         )
-    ).scalars().first()
+        .scalars()
+        .first()
+    )
 
 
 async def create_bid_from_snapshot(db: AsyncSession, payload: Any) -> tuple[Bid, bool]:

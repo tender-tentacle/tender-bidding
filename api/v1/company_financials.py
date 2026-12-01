@@ -34,6 +34,7 @@ async def get_company_financials(company_id: str, db: AsyncSession = Depends(get
     Currently only returns cached data from the DB since live scraping is blocked.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     stmt = select(CompanyRegisterEntry).where(CompanyRegisterEntry.company_id == company_id)
     result = await db.execute(stmt)

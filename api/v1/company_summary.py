@@ -26,8 +26,10 @@ try:
         scrape_company_subsidies_on_the_fly,
     )
 except ImportError:
+
     def scrape_company_subsidies_on_the_fly(company_name: str) -> list[dict]:
         return []
+
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["company_summary"])
@@ -108,18 +110,14 @@ async def fetch_wikidata_gnd_profile(company_name: str) -> dict:
     try:
         async with httpx.AsyncClient(timeout=8.0) as client:
             res_wiki = await client.post(
-                f"{crawling_url}/api/v1/scrape/wikidata",
-                json={"query": company_name},
-                timeout=8.0
+                f"{crawling_url}/api/v1/scrape/wikidata", json={"query": company_name}, timeout=8.0
             )
             if res_wiki.status_code == 200:
                 res_data["wikidata"] = res_wiki.json()
 
             gnd_id = res_data["wikidata"].get("gnd_id")
             res_gnd = await client.post(
-                f"{crawling_url}/api/v1/scrape/gnd",
-                json={"query": company_name, "gnd_id": gnd_id},
-                timeout=8.0
+                f"{crawling_url}/api/v1/scrape/gnd", json={"query": company_name, "gnd_id": gnd_id}, timeout=8.0
             )
             if res_gnd.status_code == 200:
                 res_data["gnd"] = res_gnd.json()
@@ -128,8 +126,11 @@ async def fetch_wikidata_gnd_profile(company_name: str) -> dict:
         try:
             import importlib.util
             from pathlib import Path
+
             repo_root = Path(__file__).resolve().parents[3]
-            wiki_path = repo_root / "tender-crawling" / "core" / "scrapers" / "profile" / "wikidata" / "on_the_fly_scraper.py"
+            wiki_path = (
+                repo_root / "tender-crawling" / "core" / "scrapers" / "profile" / "wikidata" / "on_the_fly_scraper.py"
+            )
             gnd_path = repo_root / "tender-crawling" / "core" / "scrapers" / "profile" / "gnd" / "on_the_fly_scraper.py"
 
             spec_w = importlib.util.spec_from_file_location("wikidata_scraper_module", wiki_path)
@@ -155,9 +156,7 @@ async def discover_company_urls_azure(company_name: str) -> dict:
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             res = await client.post(
-                f"{ai_connector_url}/api/v1/company/discover-links",
-                json={"company_name": company_name},
-                timeout=10.0
+                f"{ai_connector_url}/api/v1/company/discover-links", json={"company_name": company_name}, timeout=10.0
             )
             if res.status_code == 200:
                 return res.json()
@@ -167,6 +166,7 @@ async def discover_company_urls_azure(company_name: str) -> dict:
             import importlib.util
             import sys
             from pathlib import Path
+
             repo_root = Path(__file__).resolve().parents[3]
             links_path = repo_root / "artificial-intelligence-connector" / "api" / "company_links.py"
 
@@ -274,9 +274,9 @@ async def run_stage1_solvency(company_name: str, is_aor: bool, db: AsyncSession 
             "management_rating": mgmt,
             "retention_score": retention,
             "kununu_url": discovered.get("kununu_url"),
-            "scarf_timeline": calculate_scarf_monthly_timeline(moods)
+            "scarf_timeline": calculate_scarf_monthly_timeline(moods),
         },
-        "red_flag_banners": red_flags
+        "red_flag_banners": red_flags,
     }
 
 
@@ -318,28 +318,37 @@ def build_24_month_timeline(articles: list[dict]) -> list[dict]:
         scores = buckets[m]["scores"]
         cnt = buckets[m]["count"]
         avg = round(sum(scores) / len(scores), 1) if scores else 50.0
-        result.append({
-            "year_month": m,
-            "avg_score": avg,
-            "article_count": cnt
-        })
+        result.append({"year_month": m, "avg_score": avg, "article_count": cnt})
 
     return result
 
 
 GERMAN_MONTH_MAP = {
-    "januar": "01", "jan": "01",
-    "februar": "02", "feb": "02",
-    "märz": "03", "maerz": "03", "mär": "03",
-    "april": "04", "apr": "04",
+    "januar": "01",
+    "jan": "01",
+    "februar": "02",
+    "feb": "02",
+    "märz": "03",
+    "maerz": "03",
+    "mär": "03",
+    "april": "04",
+    "apr": "04",
     "mai": "05",
-    "juni": "06", "jun": "06",
-    "juli": "07", "jul": "07",
-    "august": "08", "aug": "08",
-    "september": "09", "sep": "09", "sept": "09",
-    "oktober": "10", "okt": "10",
-    "november": "11", "nov": "11",
-    "dezember": "12", "dez": "12",
+    "juni": "06",
+    "jun": "06",
+    "juli": "07",
+    "jul": "07",
+    "august": "08",
+    "aug": "08",
+    "september": "09",
+    "sep": "09",
+    "sept": "09",
+    "oktober": "10",
+    "okt": "10",
+    "november": "11",
+    "nov": "11",
+    "dezember": "12",
+    "dez": "12",
 }
 
 
@@ -399,20 +408,19 @@ def calculate_scarf_monthly_timeline(moods: list[Any]) -> list[dict]:
         months.append(f"{y:04d}-{m:02d}")
 
     buckets = {
-        m: {
-            "status": [],
-            "certainty": [],
-            "autonomy": [],
-            "relatedness": [],
-            "fairness": [],
-            "count": 0
-        }
+        m: {"status": [], "certainty": [], "autonomy": [], "relatedness": [], "fairness": [], "count": 0}
         for m in months
     }
 
     for item in moods:
-        pub = getattr(item, "published_date", None) or (item.get("published_date") if isinstance(item, dict) else "") or ""
-        crawled = getattr(item, "crawled_date", None) or (item.get("crawled_date") if isinstance(item, dict) else "") or ""
+        pub = (
+            getattr(item, "published_date", None)
+            or (item.get("published_date") if isinstance(item, dict) else "")
+            or ""
+        )
+        crawled = (
+            getattr(item, "crawled_date", None) or (item.get("crawled_date") if isinstance(item, dict) else "") or ""
+        )
 
         ym = parse_published_ym(str(pub))
         if not ym and crawled:
@@ -423,9 +431,13 @@ def calculate_scarf_monthly_timeline(moods: list[Any]) -> list[dict]:
             continue
 
         s_status = getattr(item, "scarf_status", None) if not isinstance(item, dict) else item.get("scarf_status")
-        s_certainty = getattr(item, "scarf_certainty", None) if not isinstance(item, dict) else item.get("scarf_certainty")
+        s_certainty = (
+            getattr(item, "scarf_certainty", None) if not isinstance(item, dict) else item.get("scarf_certainty")
+        )
         s_autonomy = getattr(item, "scarf_autonomy", None) if not isinstance(item, dict) else item.get("scarf_autonomy")
-        s_relatedness = getattr(item, "scarf_relatedness", None) if not isinstance(item, dict) else item.get("scarf_relatedness")
+        s_relatedness = (
+            getattr(item, "scarf_relatedness", None) if not isinstance(item, dict) else item.get("scarf_relatedness")
+        )
         s_fairness = getattr(item, "scarf_fairness", None) if not isinstance(item, dict) else item.get("scarf_fairness")
 
         # Only aggregate genuine AI-enriched SCARF scores (no synthetic dummy calculations)
@@ -451,26 +463,31 @@ def calculate_scarf_monthly_timeline(moods: list[Any]) -> list[dict]:
 
         avg = round((st + ce + au + re + fa) / 5.0, 1) if b["status"] else 0.0
 
-        result.append({
-            "year_month": m,
-            "status": st,
-            "certainty": ce,
-            "autonomy": au,
-            "relatedness": re,
-            "fairness": fa,
-            "avg_score": avg,
-            "comment_count": cnt
-        })
+        result.append(
+            {
+                "year_month": m,
+                "status": st,
+                "certainty": ce,
+                "autonomy": au,
+                "relatedness": re,
+                "fairness": fa,
+                "avg_score": avg,
+                "comment_count": cnt,
+            }
+        )
 
     return result
 
 
-async def score_articles_with_ai(articles: list[dict], company_name: str = "", db: AsyncSession | None = None) -> list[dict]:
+async def score_articles_with_ai(
+    articles: list[dict], company_name: str = "", db: AsyncSession | None = None
+) -> list[dict]:
     ai_url = os.getenv("AI_URL", "http://ai:8004")
     prompt_template = None
     if db is not None:
         try:
             from services.prompt_config import current_template
+
             prompt_template = await current_template(db, "bidding_news_relevance_sentiment")
         except Exception as exc:
             logger.debug(f"Could not load bidding_news_relevance_sentiment prompt template: {exc}")
@@ -482,8 +499,16 @@ async def score_articles_with_ai(articles: list[dict], company_name: str = "", d
                 json={
                     "company_name": company_name,
                     "prompt_template": prompt_template,
-                    "articles": [{"id": f"art-{i}", "title": a.get("title", ""), "content": a.get("content", ""), "published_date": a.get("published_at", "")} for i, a in enumerate(articles)]
-                }
+                    "articles": [
+                        {
+                            "id": f"art-{i}",
+                            "title": a.get("title", ""),
+                            "content": a.get("content", ""),
+                            "published_date": a.get("published_at", ""),
+                        }
+                        for i, a in enumerate(articles)
+                    ],
+                },
             )
             if resp.status_code == 200:
                 scored_map = {item["id"]: item for item in resp.json().get("scored_articles", [])}
@@ -497,12 +522,74 @@ async def score_articles_with_ai(articles: list[dict], company_name: str = "", d
     except Exception as e:
         logger.warning(f"AI connector batch sentiment call failed, falling back to rule scoring: {e}")
 
-    high_neg_kw = ["insolvenz", "korruption", "strafverfahren", "skandal", "katastrophenfall", "ermittlungen", "klage", "staatsanwaltschaft", "veruntreuung", "betrug"]
-    mod_neg_kw = ["freistellung", "wehrt sich gegen", "streik", "konflikt", "streit", "entlassung", "kritik", "verluste", "versiegen", "knappheit", "ausfall", "unfall", "schaden", "krise"]
-    high_pos_kw = ["auszeichnung", "preis", "rekord", "durchbruch", "leben retten", "retten", "antibiotika", "forschungserfolg", "gewinnt", "nachhaltigkeitspreis"]
-    mod_pos_kw = ["forschungsprojekt", "beschleunigt", "entwicklung", "innovation", "ortungssystem", "wachstum", "investition", "eröffnung", "erfolg", "erweitert", "förderung"]
+    high_neg_kw = [
+        "insolvenz",
+        "korruption",
+        "strafverfahren",
+        "skandal",
+        "katastrophenfall",
+        "ermittlungen",
+        "klage",
+        "staatsanwaltschaft",
+        "veruntreuung",
+        "betrug",
+    ]
+    mod_neg_kw = [
+        "freistellung",
+        "wehrt sich gegen",
+        "streik",
+        "konflikt",
+        "streit",
+        "entlassung",
+        "kritik",
+        "verluste",
+        "versiegen",
+        "knappheit",
+        "ausfall",
+        "unfall",
+        "schaden",
+        "krise",
+    ]
+    high_pos_kw = [
+        "auszeichnung",
+        "preis",
+        "rekord",
+        "durchbruch",
+        "leben retten",
+        "retten",
+        "antibiotika",
+        "forschungserfolg",
+        "gewinnt",
+        "nachhaltigkeitspreis",
+    ]
+    mod_pos_kw = [
+        "forschungsprojekt",
+        "beschleunigt",
+        "entwicklung",
+        "innovation",
+        "ortungssystem",
+        "wachstum",
+        "investition",
+        "eröffnung",
+        "erfolg",
+        "erweitert",
+        "förderung",
+    ]
 
-    political_fps = ["türkei", "ankara", "pkk", "wolfsgruss", "partei", "erdogan", "sahel-verein", "nationalistische", "bündnis 90", "landtagswahl", "bundestagswahl", "asien"]
+    political_fps = [
+        "türkei",
+        "ankara",
+        "pkk",
+        "wolfsgruss",
+        "partei",
+        "erdogan",
+        "sahel-verein",
+        "nationalistische",
+        "bündnis 90",
+        "landtagswahl",
+        "bundestagswahl",
+        "asien",
+    ]
 
     for a in articles:
         text = f"{a.get('title', '')} {a.get('content', '')} {a.get('summary', '')} {a.get('link', '')} {a.get('url', '')}".lower()
@@ -540,6 +627,7 @@ async def run_stage2_market_and_news(company_name: str, db: AsyncSession | None 
     if company_name and company_name != "Ziel-Auftraggeber":
         try:
             from core.utils import clean_company_name_candidates
+
             candidates = clean_company_name_candidates(company_name)
 
             headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
@@ -549,30 +637,34 @@ async def run_stage2_market_and_news(company_name: str, db: AsyncSession | None 
                     res = await client.get(
                         "https://www.tagesschau.de/api2u/search/",
                         params={"searchText": cand, "resultPage": 0, "pageSize": 30},
-                        timeout=10.0
+                        timeout=10.0,
                     )
                     if res.status_code == 200:
                         news_data = res.json()
                         raw_news = news_data.get("searchResults", []) or news_data.get("news", [])
                         for item in raw_news:
                             title = item.get("title") or ""
-                            details = item.get("firstSentence") or item.get("teaserImage", {}).get("title") or item.get("teaserImage", {}).get("alt") or ""
+                            details = (
+                                item.get("firstSentence")
+                                or item.get("teaserImage", {}).get("title")
+                                or item.get("teaserImage", {}).get("alt")
+                                or ""
+                            )
                             share_url = item.get("detailsweb") or item.get("shareURL") or item.get("url") or ""
                             pub_str = item.get("date") or item.get("sophoraCreated") or ""
                             if title:
-                                raw_articles.append({
-                                    "title": title,
-                                    "link": share_url,
-                                    "content": details,
-                                    "published_at": pub_str
-                                })
+                                raw_articles.append(
+                                    {"title": title, "link": share_url, "content": details, "published_at": pub_str}
+                                )
 
                     if raw_articles:
                         await score_articles_with_ai(raw_articles, company_name, db=db)
                         relevant_articles = [a for a in raw_articles if a.get("is_relevant", True) is not False]
                         if relevant_articles:
                             scraped_articles = relevant_articles
-                            logger.info(f"Tagesschau search query candidate '{cand}' returned {len(relevant_articles)} relevant articles after AI cleansing.")
+                            logger.info(
+                                f"Tagesschau search query candidate '{cand}' returned {len(relevant_articles)} relevant articles after AI cleansing."
+                            )
                             break
         except Exception as direct_e:
             logger.warning(f"Direct Tagesschau API call failed for {company_name}: {direct_e}")
@@ -582,6 +674,7 @@ async def run_stage2_market_and_news(company_name: str, db: AsyncSession | None 
             try:
                 from models.bid import CompanyNewsEntry
                 from sqlalchemy import func, select
+
                 db_res = await db.execute(
                     select(CompanyNewsEntry).where(
                         (CompanyNewsEntry.company_id == company_name)
@@ -591,18 +684,22 @@ async def run_stage2_market_and_news(company_name: str, db: AsyncSession | None 
                 db_entries = db_res.scalars().all()
                 if db_entries:
                     for e in db_entries:
-                        scraped_articles.append({
-                            "title": e.title,
-                            "link": e.link,
-                            "content": e.content or e.summary or "",
-                            "published_at": e.published_date,
-                            "sentiment_score": e.sentiment_score if e.sentiment_score is not None else 50,
-                            "sentiment_label": e.sentiment_label or "Neutral",
-                            "sentiment_rationale": e.sentiment_rationale or "",
-                            "category": e.category or "Tagesschau Presseecho",
-                            "source_type": e.source_type or "press",
-                        })
-                    logger.info(f"Loaded {len(scraped_articles)} cached company news entries from DB for '{company_name}'.")
+                        scraped_articles.append(
+                            {
+                                "title": e.title,
+                                "link": e.link,
+                                "content": e.content or e.summary or "",
+                                "published_at": e.published_date,
+                                "sentiment_score": e.sentiment_score if e.sentiment_score is not None else 50,
+                                "sentiment_label": e.sentiment_label or "Neutral",
+                                "sentiment_rationale": e.sentiment_rationale or "",
+                                "category": e.category or "Tagesschau Presseecho",
+                                "source_type": e.source_type or "press",
+                            }
+                        )
+                    logger.info(
+                        f"Loaded {len(scraped_articles)} cached company news entries from DB for '{company_name}'."
+                    )
             except Exception as db_err:
                 logger.debug(f"Failed to fetch cached company news entries for {company_name}: {db_err}")
 
@@ -610,27 +707,57 @@ async def run_stage2_market_and_news(company_name: str, db: AsyncSession | None 
         if not scraped_articles and db is not None:
             try:
                 from api.v1.company_news import scrape_company_news
+
                 scraped_news = await scrape_company_news(company_id=company_name, db=db)
                 if scraped_news:
                     for e in scraped_news:
-                        scraped_articles.append({
-                            "title": getattr(e, "title", None) or (e.get("title") if isinstance(e, dict) else ""),
-                            "link": getattr(e, "link", None) or (e.get("link") if isinstance(e, dict) else ""),
-                            "content": getattr(e, "content", None) or (e.get("content") if isinstance(e, dict) else ""),
-                            "published_at": getattr(e, "published_date", None) or (e.get("published_date") if isinstance(e, dict) else ""),
-                            "sentiment_score": getattr(e, "sentiment_score", 50) if hasattr(e, "sentiment_score") else (e.get("sentiment_score", 50) if isinstance(e, dict) else 50),
-                            "sentiment_label": getattr(e, "sentiment_label", "Neutral") if hasattr(e, "sentiment_label") else (e.get("sentiment_label", "Neutral") if isinstance(e, dict) else "Neutral"),
-                            "sentiment_rationale": getattr(e, "sentiment_rationale", "") if hasattr(e, "sentiment_rationale") else (e.get("sentiment_rationale", "") if isinstance(e, dict) else ""),
-                            "category": getattr(e, "category", "Tagesschau Presseecho") if hasattr(e, "category") else (e.get("category", "Tagesschau Presseecho") if isinstance(e, dict) else "Tagesschau Presseecho"),
-                            "source_type": getattr(e, "source_type", "press") if hasattr(e, "source_type") else (e.get("source_type", "press") if isinstance(e, dict) else "press"),
-                        })
-                    logger.info(f"Triggered scrape_company_news fallback for '{company_name}', retrieved {len(scraped_articles)} articles.")
+                        scraped_articles.append(
+                            {
+                                "title": getattr(e, "title", None) or (e.get("title") if isinstance(e, dict) else ""),
+                                "link": getattr(e, "link", None) or (e.get("link") if isinstance(e, dict) else ""),
+                                "content": getattr(e, "content", None)
+                                or (e.get("content") if isinstance(e, dict) else ""),
+                                "published_at": getattr(e, "published_date", None)
+                                or (e.get("published_date") if isinstance(e, dict) else ""),
+                                "sentiment_score": getattr(e, "sentiment_score", 50)
+                                if hasattr(e, "sentiment_score")
+                                else (e.get("sentiment_score", 50) if isinstance(e, dict) else 50),
+                                "sentiment_label": getattr(e, "sentiment_label", "Neutral")
+                                if hasattr(e, "sentiment_label")
+                                else (e.get("sentiment_label", "Neutral") if isinstance(e, dict) else "Neutral"),
+                                "sentiment_rationale": getattr(e, "sentiment_rationale", "")
+                                if hasattr(e, "sentiment_rationale")
+                                else (e.get("sentiment_rationale", "") if isinstance(e, dict) else ""),
+                                "category": getattr(e, "category", "Tagesschau Presseecho")
+                                if hasattr(e, "category")
+                                else (
+                                    e.get("category", "Tagesschau Presseecho")
+                                    if isinstance(e, dict)
+                                    else "Tagesschau Presseecho"
+                                ),
+                                "source_type": getattr(e, "source_type", "press")
+                                if hasattr(e, "source_type")
+                                else (e.get("source_type", "press") if isinstance(e, dict) else "press"),
+                            }
+                        )
+                    logger.info(
+                        f"Triggered scrape_company_news fallback for '{company_name}', retrieved {len(scraped_articles)} articles."
+                    )
             except Exception as news_err:
                 logger.debug(f"Failed to trigger fallback news scraping for {company_name}: {news_err}")
 
     timeline = build_24_month_timeline(scraped_articles)
 
-    scandal_keywords = ["insolvenz", "ermittlungen", "skandal", "streik", "verluste", "klage", "strafverfahren", "korruption"]
+    scandal_keywords = [
+        "insolvenz",
+        "ermittlungen",
+        "skandal",
+        "streik",
+        "verluste",
+        "klage",
+        "strafverfahren",
+        "korruption",
+    ]
     scandal_flags = []
     recent_headlines = []
 
@@ -646,9 +773,13 @@ async def run_stage2_market_and_news(company_name: str, db: AsyncSession | None 
     elif scraped_articles:
         avg_s = sum(a.get("sentiment_score", 50) for a in scraped_articles) / len(scraped_articles)
         if avg_s >= 66:
-            sentiment = f"Überwiegend Positiv (ø {round(avg_s, 1)} Pkt, {len(scraped_articles)} Artikel im 2-Jahre Fenster)"
+            sentiment = (
+                f"Überwiegend Positiv (ø {round(avg_s, 1)} Pkt, {len(scraped_articles)} Artikel im 2-Jahre Fenster)"
+            )
         elif avg_s <= 35:
-            sentiment = f"Überwiegend Negativ (ø {round(avg_s, 1)} Pkt, {len(scraped_articles)} Artikel im 2-Jahre Fenster)"
+            sentiment = (
+                f"Überwiegend Negativ (ø {round(avg_s, 1)} Pkt, {len(scraped_articles)} Artikel im 2-Jahre Fenster)"
+            )
         else:
             sentiment = f"Überwiegend Positiv / Neutral ({len(scraped_articles)} Artikel im 2-Jahre Fenster)"
     else:
@@ -668,13 +799,14 @@ async def run_stage2_market_and_news(company_name: str, db: AsyncSession | None 
             "scandal_press_flags": scandal_flags,
             "recent_headlines": recent_headlines if recent_headlines else [],
             "articles": scraped_articles,
-            "monthly_timeline": timeline
-        }
+            "monthly_timeline": timeline,
+        },
     }
 
 
 async def run_stage2_implicit_needs(company_name: str, db: AsyncSession | None = None) -> dict:
     return await run_stage2_market_and_news(company_name, db)
+
 
 async def run_stage3_procurement_pressure(company_name: str, db: AsyncSession | None = None) -> dict:
     db_data = await get_company_db_data(company_name, db)
@@ -683,12 +815,14 @@ async def run_stage3_procurement_pressure(company_name: str, db: AsyncSession | 
     footprint = []
     if tenders:
         for t in tenders[:5]:
-            footprint.append({
-                "year": str(t.published_date)[:4] if t.published_date else "",
-                "title": t.title or "",
-                "winner": "",
-                "amount": ""
-            })
+            footprint.append(
+                {
+                    "year": str(t.published_date)[:4] if t.published_date else "",
+                    "title": t.title or "",
+                    "winner": "",
+                    "amount": "",
+                }
+            )
         freq = f"{len(tenders)} Vergabe-Meldungen"
         urgency = "Aktiv"
         volume_est = f"{len(tenders)} Erfassungen"
@@ -707,9 +841,10 @@ async def run_stage3_procurement_pressure(company_name: str, db: AsyncSession | 
             "avg_deal_size": "",
             "incumbent_landscape": incumbent,
             "friendly_partner_share": "",
-            "procurement_urgency": urgency
-        }
+            "procurement_urgency": urgency,
+        },
     }
+
 
 # Configurable prompt (in German)
 PROMPT_CONFIG = {
@@ -724,7 +859,7 @@ PROMPT_CONFIG = {
         "4. Finanz- & Bonitätsindikatoren\n5. Kununu Sentiment & Unternehmenskultur\n"
         "6. Aktueller Stellen- & Technologie-Radar\n7. Historischer Vergabe-Footprint\n"
         "8. Bieter-Potenzial & MHP Fit Matrix\n9. Risiko- & Red-Flag-Banners"
-    )
+    ),
 }
 
 
@@ -748,8 +883,8 @@ def get_default_pipeline_status():
             "stage1_solvency": {"status": "completed", "updated_at": datetime.now(UTC).isoformat()},
             "stage2_implicit_needs": {"status": "completed", "updated_at": datetime.now(UTC).isoformat()},
             "stage3_procurement_pressure": {"status": "completed", "updated_at": datetime.now(UTC).isoformat()},
-            "stage4_mhp_matrix": {"status": "completed", "updated_at": datetime.now(UTC).isoformat()}
-        }
+            "stage4_mhp_matrix": {"status": "completed", "updated_at": datetime.now(UTC).isoformat()},
+        },
     }
 
 
@@ -780,17 +915,39 @@ def run_stage4_mhp_matrix(company_name: str, existing_summary: dict | None = Non
     cat1_rationale = f"Strategischer Fit für {company_name}. {need_str} {sentiment_label} {incumbent_str}".strip()
     cat2_rationale = f"Solvenz: {solvency_text} {credit_score} {subsidy_str}".strip()
     cat3_rationale = f"Stellenausschreibungen: {', '.join(hiring_titles[:2])}" if hiring_titles else ""
-    cat4_rationale = f"Compliance: {flags[0]}" if flags else ("Staatliche Zuwendungsprüfung bestanden" if subsidy_count > 0 else "Normales Risikoprofil")
+    cat4_rationale = (
+        f"Compliance: {flags[0]}"
+        if flags
+        else ("Staatliche Zuwendungsprüfung bestanden" if subsidy_count > 0 else "Normales Risikoprofil")
+    )
 
     cat1_score = 5 if need_titles else 3
-    cat2_score = 5 if ("AAA" in credit_score or "Verifiziert" in credit_score or "AÖR" in solvency_text or subsidy_count > 0) else 3
+    cat2_score = (
+        5
+        if ("AAA" in credit_score or "Verifiziert" in credit_score or "AÖR" in solvency_text or subsidy_count > 0)
+        else 3
+    )
     cat3_score = 4 if hiring_titles else 3
-    cat4_score = 5 if subsidy_count > 0 and not any("ACHTUNG" in f or "Insolvenz" in f for f in flags) else (4 if not any("ACHTUNG" in f or "Insolvenz" in f for f in flags) else 2)
+    cat4_score = (
+        5
+        if subsidy_count > 0 and not any("ACHTUNG" in f or "Insolvenz" in f for f in flags)
+        else (4 if not any("ACHTUNG" in f or "Insolvenz" in f for f in flags) else 2)
+    )
 
     categories = [
-        {"category": "Strategischer Fit & Kundenbeziehung", "weight": 5, "score": cat1_score, "rationale": cat1_rationale},
+        {
+            "category": "Strategischer Fit & Kundenbeziehung",
+            "weight": 5,
+            "score": cat1_score,
+            "rationale": cat1_rationale,
+        },
         {"category": "Finanzielle Stabilität & Bonität", "weight": 4, "score": cat2_score, "rationale": cat2_rationale},
-        {"category": "Ressourcen- & Skill-Verfügbarkeit", "weight": 4, "score": cat3_score, "rationale": cat3_rationale},
+        {
+            "category": "Ressourcen- & Skill-Verfügbarkeit",
+            "weight": 4,
+            "score": cat3_score,
+            "rationale": cat3_rationale,
+        },
         {"category": "EVB-IT & Compliance-Risiko", "weight": 3, "score": cat4_score, "rationale": cat4_rationale},
     ]
 
@@ -815,8 +972,14 @@ def run_stage4_mhp_matrix(company_name: str, existing_summary: dict | None = Non
 
     return {
         "bidding_company_potential": [
-            {"bidding_company": "MHP Management- und IT-Beratung GmbH", "fit_score": f"{fit_score}%", "synergy": f"Synergie mit MHP Portfolio für {company_name}"}
-        ] if solvency_text or need_titles else [],
+            {
+                "bidding_company": "MHP Management- und IT-Beratung GmbH",
+                "fit_score": f"{fit_score}%",
+                "synergy": f"Synergie mit MHP Portfolio für {company_name}",
+            }
+        ]
+        if solvency_text or need_titles
+        else [],
         "mhp_bid_no_bid_matrix": {
             "verdict": verdict,
             "win_probability": f"{fit_score}%",
@@ -826,8 +989,8 @@ def run_stage4_mhp_matrix(company_name: str, existing_summary: dict | None = Non
             "top_reasons_to_bid": reasons,
             "top_deal_risks": risks,
             "bid_driver_action_items": actions,
-            "ambika_action_items": actions
-        }
+            "ambika_action_items": actions,
+        },
     }
 
 
@@ -864,10 +1027,7 @@ async def get_company_summary(bid_id: str, db: AsyncSession = Depends(get_db)):
 
 @router.post("/bids/{bid_id}/company-summary/extract")
 async def extract_company_summary(
-    bid_id: str,
-    req: ExtractSummaryRequest | None = None,
-    stage: int | None = None,
-    db: AsyncSession = Depends(get_db)
+    bid_id: str, req: ExtractSummaryRequest | None = None, stage: int | None = None, db: AsyncSession = Depends(get_db)
 ):
     # Fetch existing bid summary or create placeholder
     stmt = select(Bid).where(or_(Bid.id == bid_id, Bid.source_ref == bid_id, Bid.enriching_id == bid_id))
@@ -886,14 +1046,24 @@ async def extract_company_summary(
                 res_tender = await client.get(f"{ENRICHING_URL}/api/v1/tenders/{bid_id}")
                 if res_tender.status_code == 200:
                     t_data = res_tender.json()
-                    c_found = t_data.get("customer") or t_data.get("caller") or t_data.get("buyer_organisation") or t_data.get("contracting_authority")
+                    c_found = (
+                        t_data.get("customer")
+                        or t_data.get("caller")
+                        or t_data.get("buyer_organisation")
+                        or t_data.get("contracting_authority")
+                    )
                     if c_found:
                         company_name = c_found
                 else:
                     res_group = await client.get(f"{ENRICHING_URL}/api/v1/tenders/groups/{bid_id}")
                     if res_group.status_code == 200:
                         g_data = res_group.json()
-                        c_found = g_data.get("customer") or g_data.get("caller") or g_data.get("buyer_organisation") or g_data.get("contracting_authority")
+                        c_found = (
+                            g_data.get("customer")
+                            or g_data.get("caller")
+                            or g_data.get("buyer_organisation")
+                            or g_data.get("contracting_authority")
+                        )
                         if c_found:
                             company_name = c_found
         except Exception as err:
@@ -905,7 +1075,12 @@ async def extract_company_summary(
     is_aor = (
         req.is_aor
         if (req and req.is_aor is not None)
-        else ("Landesbetrieb" in company_name or "Amt" in company_name or "AÖR" in company_name or "Flughafen" in company_name)
+        else (
+            "Landesbetrieb" in company_name
+            or "Amt" in company_name
+            or "AÖR" in company_name
+            or "Flughafen" in company_name
+        )
     )
     target_stage = req.stage if (req and req.stage is not None) else stage
 
@@ -915,7 +1090,7 @@ async def extract_company_summary(
     summary_data = {
         "bid_id": bid_id,
         "pipeline_status": existing_summary.get("pipeline_status") or get_default_pipeline_status(),
-        "extracted_at": datetime.now(UTC).isoformat()
+        "extracted_at": datetime.now(UTC).isoformat(),
     }
     summary_data.update(existing_summary)
     summary_data["company_name"] = company_name
@@ -924,25 +1099,29 @@ async def extract_company_summary(
     if target_stage in (1, None):
         summary_data.update(await run_stage1_solvency(company_name, is_aor, db))
         summary_data["pipeline_status"]["stages"]["stage1_solvency"] = {
-            "status": "completed", "updated_at": datetime.now(UTC).isoformat()
+            "status": "completed",
+            "updated_at": datetime.now(UTC).isoformat(),
         }
 
     if target_stage in (2, None):
         summary_data.update(await run_stage2_implicit_needs(company_name, db))
         summary_data["pipeline_status"]["stages"]["stage2_implicit_needs"] = {
-            "status": "completed", "updated_at": datetime.now(UTC).isoformat()
+            "status": "completed",
+            "updated_at": datetime.now(UTC).isoformat(),
         }
 
     if target_stage in (3, None):
         summary_data.update(await run_stage3_procurement_pressure(company_name, db))
         summary_data["pipeline_status"]["stages"]["stage3_procurement_pressure"] = {
-            "status": "completed", "updated_at": datetime.now(UTC).isoformat()
+            "status": "completed",
+            "updated_at": datetime.now(UTC).isoformat(),
         }
 
     if target_stage in (4, None):
         summary_data.update(run_stage4_mhp_matrix(company_name, summary_data))
         summary_data["pipeline_status"]["stages"]["stage4_mhp_matrix"] = {
-            "status": "completed", "updated_at": datetime.now(UTC).isoformat()
+            "status": "completed",
+            "updated_at": datetime.now(UTC).isoformat(),
         }
 
     summary_data["pipeline_status"]["overall"] = "completed"
@@ -957,7 +1136,7 @@ async def extract_company_summary(
             title=f"Bid Workspace for {company_name}",
             customer=company_name,
             company_summary=summary_data,
-            company_summary_updated_at=datetime.now(UTC)
+            company_summary_updated_at=datetime.now(UTC),
         )
         db.add(bid)
     else:

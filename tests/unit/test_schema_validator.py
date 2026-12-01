@@ -23,20 +23,9 @@ def test_sqlite_schema_auto_heal_missing_column_on_non_empty_table():
     engine = create_engine("sqlite:///:memory:")
     with engine.begin() as conn:
         conn.execute(
-            text(
-                "CREATE TABLE bid ("
-                "id VARCHAR(128) PRIMARY KEY, "
-                "source_ref VARCHAR(255) UNIQUE, "
-                "title VARCHAR(1000)"
-                ")"
-            )
+            text("CREATE TABLE bid (id VARCHAR(128) PRIMARY KEY, source_ref VARCHAR(255) UNIQUE, title VARCHAR(1000))")
         )
-        conn.execute(
-            text(
-                "INSERT INTO bid (id, source_ref, title) "
-                "VALUES ('b1', 'ref1', 'Test Bid')"
-            )
-        )
+        conn.execute(text("INSERT INTO bid (id, source_ref, title) VALUES ('b1', 'ref1', 'Test Bid')"))
 
     with engine.connect() as conn:
         sync_and_verify_schema_integrity(conn, Base)
