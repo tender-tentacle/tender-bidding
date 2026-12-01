@@ -15,7 +15,6 @@ router = APIRouter(tags=["company-northdata"])
 logger = logging.getLogger("company-northdata")
 
 
-
 class CompanyNorthDataSchema(BaseModel):
     id: str
     company_id: str
@@ -62,6 +61,7 @@ async def get_company_northdata(company_id: str, db: AsyncSession = Depends(get_
     Get stored North Data company master data for a specific company.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     stmt = select(CompanyNorthData).where(func.lower(CompanyNorthData.company_id) == company_id.lower())
     res = await db.execute(stmt)
@@ -70,24 +70,27 @@ async def get_company_northdata(company_id: str, db: AsyncSession = Depends(get_
 
 
 @router.post("/company/{company_id}/northdata/scrape", response_model=CompanyNorthDataSchema)
-async def scrape_company_northdata(company_id: str, request: ScrapeNorthDataRequest, db: AsyncSession = Depends(get_db)):
+async def scrape_company_northdata(
+    company_id: str, request: ScrapeNorthDataRequest, db: AsyncSession = Depends(get_db)
+):
     """
     Manually scrape North Data using a specific URL.
     Saves link to distributing MS and stores master data in Bidding MS.
     """
     from urllib.parse import quote, unquote
+
     company_id = unquote(company_id)
 
     target_url = (
         request.url.strip()
-        if request.url and ("northdata.de" in request.url or "northdata.com" in request.url or "northdata." in request.url)
+        if request.url
+        and ("northdata.de" in request.url or "northdata.com" in request.url or "northdata." in request.url)
         else f"https://www.northdata.de/{quote(company_id)}"
     )
     if not target_url.startswith("http://") and not target_url.startswith("https://"):
         target_url = f"https://{target_url}"
 
     logger.info(f"Manual North Data scrape requested for {company_id} with URL {target_url} (raw: {request.url})")
-
 
     async with httpx.AsyncClient(timeout=60.0) as client:
         # 1. Trigger scraper in Market Research MS first (to get canonical URL)
@@ -181,7 +184,9 @@ async def scrape_company_northdata(company_id: str, request: ScrapeNorthDataRequ
             entry.tab_metrics = scraped_data["tab_metrics"]
         if "network_links" in scraped_data and scraped_data["network_links"] is not None:
             entry.network_links = scraped_data["network_links"]
-        entry.balance_sheet = scraped_data.get("balance_sheet") or scraped_data.get("balance_sheet_2024") or entry.balance_sheet
+        entry.balance_sheet = (
+            scraped_data.get("balance_sheet") or scraped_data.get("balance_sheet_2024") or entry.balance_sheet
+        )
         entry.financials = scraped_data.get("financials") or entry.financials
         entry.ownership = scraped_data.get("ownership") or entry.ownership
         entry.svg_diagrams = scraped_data.get("svg_diagrams") or entry.svg_diagrams

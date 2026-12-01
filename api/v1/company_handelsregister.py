@@ -32,6 +32,7 @@ async def get_company_handelsregister(company_id: str, db: AsyncSession = Depend
     Get stored Handelsregister (de) register data for a specific company from Bidding DB.
     """
     from urllib.parse import unquote
+
     company_id = unquote(company_id)
     stmt = select(CompanyHandelsregister).where(func.lower(CompanyHandelsregister.company_id) == company_id.lower())
     res = await db.execute(stmt)
@@ -54,6 +55,7 @@ async def scrape_company_handelsregister(company_id: str, db: AsyncSession = Dep
     and persist the resulting document in Bidding DB cache.
     """
     from urllib.parse import quote, unquote
+
     company_id = unquote(company_id)
     target_url = f"https://www.handelsregister.de/rp_web/search.do?q={quote(company_id)}"
 
@@ -94,15 +96,25 @@ async def scrape_company_handelsregister(company_id: str, db: AsyncSession = Dep
     docs = scraped_data.get("documents") if isinstance(scraped_data, dict) else None
 
     # Check if North Data is available to enrich Register Court & Number
-    res_nd = await db.execute(select(CompanyNorthData).where(func.lower(CompanyNorthData.company_id) == company_id.lower()))
+    res_nd = await db.execute(
+        select(CompanyNorthData).where(func.lower(CompanyNorthData.company_id) == company_id.lower())
+    )
     nd_entry = res_nd.scalars().first()
 
     court = nd_entry.register_court if nd_entry and nd_entry.register_court else "Amtsgericht"
     reg_num = nd_entry.register_number if nd_entry and nd_entry.register_number else "k.A."
-    capital = nd_entry.balance_sheet.get("stammkapital", "k.A.") if nd_entry and isinstance(nd_entry.balance_sheet, dict) else "k.A."
+    capital = (
+        nd_entry.balance_sheet.get("stammkapital", "k.A.")
+        if nd_entry and isinstance(nd_entry.balance_sheet, dict)
+        else "k.A."
+    )
     seat = getattr(nd_entry, "city", None) or "Deutschland"
     legal_form = getattr(nd_entry, "legal_form", None) or "k.A."
-    officers_list = [o.get("name", "") for o in (nd_entry.officers or []) if isinstance(o, dict) and o.get("name")] if nd_entry else []
+    officers_list = (
+        [o.get("name", "") for o in (nd_entry.officers or []) if isinstance(o, dict) and o.get("name")]
+        if nd_entry
+        else []
+    )
     management = ", ".join(officers_list) if officers_list else "k.A."
 
     if not docs:
@@ -135,7 +147,7 @@ async def scrape_company_handelsregister(company_id: str, db: AsyncSession = Dep
                     f"Rechtsform: {legal_form}\n"
                     f"Geschäftsführung / Vorstand: {management}\n"
                     f"Vertretungsregelung: Gesetzliche Vertretungsregelung gemäß Registerinhalt."
-                )
+                ),
             }
         ]
     elif docs and isinstance(docs, list) and nd_entry:

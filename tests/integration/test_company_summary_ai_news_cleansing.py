@@ -17,20 +17,20 @@ async def test_bidding_summary_uses_ai_connector_news_cleansing():
                 "title": "Ein historischer Schritt - und offene Fragen",
                 "firstSentence": "Der türkische Staat verhandelt mit der PKK. Die rechtsextreme MHP unterstützt den Kurs.",
                 "detailsweb": "https://www.tagesschau.de/ausland/asien/pkk-gesetz-tuerkei-100.html",
-                "date": "2026-08-01"
+                "date": "2026-08-01",
             },
             {
                 "title": "Sindelfinger 'Sahel-Verein': Ankaras Lobby-Netzwerk?",
                 "firstSentence": "Die Verbindungen der rechtsextremen MHP in der Türkei...",
                 "detailsweb": "https://www.swr.de/swraktuell/sindelfingen-100.html",
-                "date": "2026-07-20"
+                "date": "2026-07-20",
             },
             {
                 "title": "MHP erzielt Rekordumsatz als Porsche-Tochter im IT-Sektor",
                 "firstSentence": "Die IT- und Managementberatung MHP mit Sitz in Ludwigsburg verzeichnet Plus.",
                 "detailsweb": "https://www.tagesschau.de/wirtschaft/mhp-porsche-100.html",
-                "date": "2026-07-15"
-            }
+                "date": "2026-07-15",
+            },
         ]
     }
 
@@ -41,22 +41,22 @@ async def test_bidding_summary_uses_ai_connector_news_cleansing():
                 "sentiment_score": 50,
                 "sentiment_label": "Neutral",
                 "rationale": "Politische Partei MHP in der Türkei",
-                "is_relevant": False
+                "is_relevant": False,
             },
             {
                 "id": "art-1",
                 "sentiment_score": 50,
                 "sentiment_label": "Neutral",
                 "rationale": "Politische Partei MHP in der Türkei",
-                "is_relevant": False
+                "is_relevant": False,
             },
             {
                 "id": "art-2",
                 "sentiment_score": 88,
                 "sentiment_label": "Positive",
                 "rationale": "Unternehmensmeldung über MHP Porsche-Tochter",
-                "is_relevant": True
-            }
+                "is_relevant": True,
+            },
         ]
     }
 
@@ -88,6 +88,6 @@ async def test_bidding_summary_uses_ai_connector_news_cleansing():
         for art in articles:
             title = art.get("title", "")
             assert "PKK" not in title and "Sahel-Verein" not in title
-        
+
         assert len(articles) == 1
         assert articles[0]["title"] == "MHP erzielt Rekordumsatz als Porsche-Tochter im IT-Sektor"

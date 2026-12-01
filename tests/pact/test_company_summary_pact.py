@@ -21,7 +21,7 @@ COMPANY_SUMMARY_FIELDS = {
     "historic_tender_footprint",
     "bidding_company_potential",
     "red_flag_banners",
-    "extracted_at"
+    "extracted_at",
 }
 
 
@@ -60,7 +60,7 @@ async def test_company_summary_contract_uuid36_format():
         uuid_36 = "ed875469-2973-4029-ad66-46cb1776f58c"
         r_extract = await client.post(
             f"/bids/{uuid_36}/company-summary/extract",
-            json={"company_name": "Flughafen Stuttgart GmbH", "is_aor": True}
+            json={"company_name": "Flughafen Stuttgart GmbH", "is_aor": True},
         )
         assert r_extract.status_code == 200
         data = r_extract.json()
@@ -70,4 +70,3 @@ async def test_company_summary_contract_uuid36_format():
         r_get = await client.get(f"/bids/{uuid_36}/company-summary")
         assert r_get.status_code == 200
         assert r_get.json()["bid_id"] == uuid_36
-

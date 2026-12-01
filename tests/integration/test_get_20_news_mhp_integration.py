@@ -30,36 +30,33 @@ async def test_get_20_or_more_news_for_mhp_with_summary(async_session, monkeypat
     # Mock AI Connector to return 25 distinct structured items with summaries
     mock_press = [
         {
-            "title": f"MHP Pressemitteilung {i+1}: Innovation & Strategie 2026",
+            "title": f"MHP Pressemitteilung {i + 1}: Innovation & Strategie 2026",
             "link": f"https://www.presseportal.de/pm/129860/{6329330 + i}",
-            "summary": f"Offizielle Pressemitteilung {i+1} von MHP Management- und IT-Beratung GmbH über neueste IT-Lösungen und Cloud Transformation.",
+            "summary": f"Offizielle Pressemitteilung {i + 1} von MHP Management- und IT-Beratung GmbH über neueste IT-Lösungen und Cloud Transformation.",
             "published_date": f"2026-08-{(14 - (i % 10)):02d}",
             "sentiment_score": 85 + (i % 10),
             "sentiment_label": "Positiv",
             "sentiment_rationale": "Erfolgreiche Projektreferenz und Unternehmenswachstum.",
-            "key_topics": ["IT Consulting", "Automotive", "Cloud"]
+            "key_topics": ["IT Consulting", "Automotive", "Cloud"],
         }
         for i in range(15)
     ]
     mock_blog = [
         {
-            "title": f"MHP Tech Blog {i+1}: KI & Digitalisierung im Automobilbau",
-            "link": f"https://www.mhp.com/de/insights/blog/artikel-{i+1}",
-            "summary": f"Technischer Fachbeitrag {i+1} der Porsche-Tochter MHP zu generativer KI, 3D-Simulation und Industrie 4.0.",
+            "title": f"MHP Tech Blog {i + 1}: KI & Digitalisierung im Automobilbau",
+            "link": f"https://www.mhp.com/de/insights/blog/artikel-{i + 1}",
+            "summary": f"Technischer Fachbeitrag {i + 1} der Porsche-Tochter MHP zu generativer KI, 3D-Simulation und Industrie 4.0.",
             "published_date": f"2026-08-{(12 - (i % 10)):02d}",
             "sentiment_score": 90 + (i % 5),
             "sentiment_label": "Positiv",
             "sentiment_rationale": "Innovationsführerschaft im Automotive IT Markt.",
-            "key_topics": ["Künstliche Intelligenz", "Software Engineering"]
+            "key_topics": ["Künstliche Intelligenz", "Software Engineering"],
         }
         for i in range(10)
     ]
 
     async def mock_deep_research(comp_name, urls=None):
-        return {
-            "press_news": mock_press,
-            "company_blog": mock_blog
-        }
+        return {"press_news": mock_press, "company_blog": mock_blog}
 
     monkeypatch.setattr("api.v1.company_news.run_deep_research_company_news", mock_deep_research)
 

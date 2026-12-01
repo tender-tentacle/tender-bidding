@@ -31,18 +31,25 @@ async def test_create_required_documents_handles_missing_and_duplicate_ids():
     doc_ids = [d.id for d in added_docs]
     assert len(set(doc_ids)) == 4, f"Primary key collision detected: {doc_ids}"
 
+
 def test_resolve_attachment_links_handles_non_dict_attachments():
     """Verify that string or non-dict items in attachments list don't crash with AttributeError."""
-    attachments = ["http://example.com/doc.pdf", None, 123, {"title": "Valid.pdf", "url": "http://example.com/valid.pdf"}]
-    
+    attachments = [
+        "http://example.com/doc.pdf",
+        None,
+        123,
+        {"title": "Valid.pdf", "url": "http://example.com/valid.pdf"},
+    ]
+
     # Should not raise AttributeError: 'str' object has no attribute 'get'
     link_orig, link_parsed = _resolve_attachment_links("Valid.pdf", attachments)
     assert link_orig == "http://example.com/valid.pdf"
+
 
 def test_create_key_dates_handles_non_dict_payload():
     """Verify that non-dict items in deadlines_payload don't crash."""
     mock_db = AsyncMock()
     deadlines = ["2026-12-31", None, {"kind": "submission", "date": "2026-12-31T23:59:59Z"}]
-    
+
     _create_key_dates(mock_db, deadlines, "bid_123")
     assert mock_db.add.call_count == 1

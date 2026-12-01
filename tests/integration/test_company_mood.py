@@ -218,7 +218,7 @@ async def test_manual_scrape_glassdoor_mood_endpoint():
             "overall_score": 3.4,
             "review_count": 656,
             "ceo_approval_rating": 88,
-            "recommend_to_friend_rating": 57
+            "recommend_to_friend_rating": 57,
         },
         "comments": [
             {
@@ -263,8 +263,3 @@ async def test_manual_scrape_glassdoor_mood_endpoint():
             assert len(data) >= 1
             assert data[0]["source_platform"] == "glassdoor"
             assert data[0]["overall_score"] == 3.4
-
-
-
-
-

@@ -71,7 +71,11 @@ async def test_company_mood_30day_ttl_override_behavior():
         patch("httpx.AsyncClient.post", AsyncMock(return_value=mock_crawling_resp)),
         patch("httpx.AsyncClient.get", AsyncMock(return_value=MagicMock(status_code=404))),
     ):
-        res = await manual_scrape_company_mood("HOCH Health Ostschweiz", ScrapeMoodRequest(url="https://www.kununu.com/de/hoch-health-ostschweiz", force=True), mock_db)
+        res = await manual_scrape_company_mood(
+            "HOCH Health Ostschweiz",
+            ScrapeMoodRequest(url="https://www.kununu.com/de/hoch-health-ostschweiz", force=True),
+            mock_db,
+        )
 
         assert mock_db.add.call_count == 1
         added_mood = mock_db.add.call_args[0][0]

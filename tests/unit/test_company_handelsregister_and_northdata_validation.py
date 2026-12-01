@@ -139,7 +139,7 @@ async def test_northdata_scrape_preserves_invalid_profile_and_unescapes_name(moc
             async with AsyncClient(transport=transport, base_url="http://test") as client:
                 resp = await client.post(
                     f"/api/v1/company/{company_id}/northdata/scrape",
-                    json={"url": "https://www.northdata.de/search?q=SNP"}
+                    json={"url": "https://www.northdata.de/search?q=SNP"},
                 )
                 assert resp.status_code == 200
                 data = resp.json()

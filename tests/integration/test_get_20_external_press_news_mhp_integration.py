@@ -28,26 +28,32 @@ async def test_get_20_or_more_external_press_news_for_mhp(async_session, monkeyp
     company_name = "MHP Management- und IT-Beratung GmbH"
 
     # Mock AI Connector to return 22 distinct external press media articles
-    media_outlets = ["Tagesschau", "Handelsblatt", "Business Insider", "Automotive News", "Golem", "Heise", "IT-Boltwise", "Manager Magazin"]
+    media_outlets = [
+        "Tagesschau",
+        "Handelsblatt",
+        "Business Insider",
+        "Automotive News",
+        "Golem",
+        "Heise",
+        "IT-Boltwise",
+        "Manager Magazin",
+    ]
     mock_external_press = [
         {
-            "title": f"MHP in den Medien ({media_outlets[i % len(media_outlets)]}): Digital-Initiative & Transformation {i+1}",
-            "link": f"https://www.{media_outlets[i % len(media_outlets)].lower().replace(' ', '')}.de/artikel-{i+100}",
-            "summary": f"Unabhängiger Pressebericht {i+1} auf {media_outlets[i % len(media_outlets)]} über MHP Management- und IT-Beratung GmbH, Strategie, Umsatz und Marktrolle.",
+            "title": f"MHP in den Medien ({media_outlets[i % len(media_outlets)]}): Digital-Initiative & Transformation {i + 1}",
+            "link": f"https://www.{media_outlets[i % len(media_outlets)].lower().replace(' ', '')}.de/artikel-{i + 100}",
+            "summary": f"Unabhängiger Pressebericht {i + 1} auf {media_outlets[i % len(media_outlets)]} über MHP Management- und IT-Beratung GmbH, Strategie, Umsatz und Marktrolle.",
             "published_date": f"2026-08-{(14 - (i % 12)):02d}",
             "sentiment_score": 80 + (i % 15),
             "sentiment_label": "Positiv" if (i % 3 != 0) else "Neutral",
             "sentiment_rationale": "Branchenberichterstattung zur Marktpositionierung.",
-            "key_topics": ["Externe Berichterstattung", "Marktanalyse", "IT Consulting"]
+            "key_topics": ["Externe Berichterstattung", "Marktanalyse", "IT Consulting"],
         }
         for i in range(22)
     ]
 
     async def mock_deep_research(comp_name, urls=None):
-        return {
-            "press_news": mock_external_press,
-            "company_blog": []
-        }
+        return {"press_news": mock_external_press, "company_blog": []}
 
     monkeypatch.setattr("api.v1.company_news.run_deep_research_company_news", mock_deep_research)
 
@@ -57,7 +63,9 @@ async def test_get_20_or_more_external_press_news_for_mhp(async_session, monkeyp
     # Filter to external press items
     external_press_items = [r for r in results if r.source_type == "press"]
 
-    assert len(external_press_items) >= 20, f"Expected at least 20 external press items, got {len(external_press_items)}"
+    assert len(external_press_items) >= 20, (
+        f"Expected at least 20 external press items, got {len(external_press_items)}"
+    )
 
     # Assert attributes for external press items
     for item in external_press_items:

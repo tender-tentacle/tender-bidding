@@ -18,8 +18,10 @@ try:
         scrape_company_subsidies_on_the_fly,
     )
 except ImportError:
+
     def scrape_company_subsidies_on_the_fly(company_name: str) -> list[dict[str, Any]]:
         return []
+
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +50,7 @@ async def get_company_subsidies(
 ):
     """Retrieve government grants and subsidies awarded to a company."""
     from urllib.parse import unquote
+
     company_name = unquote(company_name)
     if not company_name or not company_name.strip():
         raise HTTPException(status_code=400, detail="Company name is required")
@@ -69,6 +72,6 @@ async def get_company_subsidies(
 async def scrape_company_subsidies(company_name: str):
     """Trigger on-the-fly scrape of government grant registries for a company."""
     from urllib.parse import unquote
+
     company_name = unquote(company_name)
     return await get_company_subsidies(company_name=company_name, force_refresh=True)
-

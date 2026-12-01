@@ -1,6 +1,7 @@
 """
 Unit test verifying the 30-day data freshness guard for company mood reviews in tender-bidding.
 """
+
 from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -98,4 +99,3 @@ async def test_manual_scrape_requires_valid_kununu_url():
         await manual_scrape_company_mood("Toll Collect GmbH", ScrapeMoodRequest(url="https://google.com"), db=mock_db)
     assert exc_info2.value.status_code == 400
     assert "valid Kununu or Glassdoor URL" in exc_info2.value.detail
-

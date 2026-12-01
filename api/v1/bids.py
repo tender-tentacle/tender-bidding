@@ -115,19 +115,23 @@ async def get_bid_by_source(source_ref: str, db: Annotated[AsyncSession, Depends
     deployed at all).
     """
     bid = (
-        await db.execute(
-            select(Bid)
-            .options(
-                selectinload(Bid.collaborators),
-                selectinload(Bid.checklist_items),
-                selectinload(Bid.documents),
-                selectinload(Bid.required_documents),
-                selectinload(Bid.key_dates),
+        (
+            await db.execute(
+                select(Bid)
+                .options(
+                    selectinload(Bid.collaborators),
+                    selectinload(Bid.checklist_items),
+                    selectinload(Bid.documents),
+                    selectinload(Bid.required_documents),
+                    selectinload(Bid.key_dates),
+                )
+                .where((Bid.id == source_ref) | (Bid.source_ref == source_ref) | (Bid.enriching_id == source_ref))
+                .order_by(Bid.version.desc(), Bid.created_at.desc())
             )
-            .where((Bid.id == source_ref) | (Bid.source_ref == source_ref) | (Bid.enriching_id == source_ref))
-            .order_by(Bid.version.desc(), Bid.created_at.desc())
         )
-    ).scalars().first()
+        .scalars()
+        .first()
+    )
 
     if not bid:
         # Fallback for bids that predate enriching_id or auto-initialize: resolve UUID → external_id
@@ -541,11 +545,15 @@ def _create_required_documents(db: AsyncSession, docs_payload: list, attachments
 
         short_sum = doc.get("short_summary")
         if short_sum is not None and not isinstance(short_sum, str):
-            short_sum = json.dumps(short_sum, ensure_ascii=False) if isinstance(short_sum, (dict, list)) else str(short_sum)
+            short_sum = (
+                json.dumps(short_sum, ensure_ascii=False) if isinstance(short_sum, (dict, list)) else str(short_sum)
+            )
 
         quote_orig = doc.get("quote_original")
         if quote_orig is not None and not isinstance(quote_orig, str):
-            quote_orig = json.dumps(quote_orig, ensure_ascii=False) if isinstance(quote_orig, (dict, list)) else str(quote_orig)
+            quote_orig = (
+                json.dumps(quote_orig, ensure_ascii=False) if isinstance(quote_orig, (dict, list)) else str(quote_orig)
+            )
 
         db_doc = RequiredDocument(
             id=doc_unique_id,

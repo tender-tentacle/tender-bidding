@@ -18,7 +18,7 @@ def test_calculate_scarf_monthly_timeline():
             scarf_fairness=75.0,
             scarf_primary_threat=None,
             scarf_primary_reward="relatedness",
-            scarf_enriched_at=datetime.now(UTC)
+            scarf_enriched_at=datetime.now(UTC),
         ),
         CompanyMood(
             company_id="test_comp",
@@ -31,7 +31,7 @@ def test_calculate_scarf_monthly_timeline():
             scarf_fairness=25.0,
             scarf_primary_threat="autonomy",
             scarf_primary_reward=None,
-            scarf_enriched_at=datetime.now(UTC)
+            scarf_enriched_at=datetime.now(UTC),
         ),
         CompanyMood(
             company_id="test_comp",
@@ -44,8 +44,8 @@ def test_calculate_scarf_monthly_timeline():
             scarf_fairness=60.0,
             scarf_primary_threat=None,
             scarf_primary_reward=None,
-            scarf_enriched_at=datetime.now(UTC)
-        )
+            scarf_enriched_at=datetime.now(UTC),
+        ),
     ]
 
     timeline = calculate_scarf_monthly_timeline(moods)
@@ -88,7 +88,7 @@ def test_calculate_scarf_monthly_timeline_unenriched_fallback():
             scarf_certainty=None,
             scarf_autonomy=None,
             scarf_relatedness=None,
-            scarf_fairness=None
+            scarf_fairness=None,
         )
     ]
 
@@ -99,4 +99,3 @@ def test_calculate_scarf_monthly_timeline_unenriched_fallback():
     # Unenriched item has no AI SCARF scores, so timeline count should be 0 and avg_score 0.0 (no synthetic data)
     assert aug_item["comment_count"] == 0
     assert aug_item["avg_score"] == 0.0
-

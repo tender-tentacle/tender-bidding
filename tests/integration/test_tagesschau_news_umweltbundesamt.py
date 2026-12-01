@@ -20,10 +20,7 @@ async def test_tagesschau_news_umweltbundesamt_extraction():
         bid_id = "bid-umweltbundesamt-001"
         company_name = "Umweltbundesamt"
 
-        res = await client.post(
-            f"/bids/{bid_id}/company-summary/extract",
-            json={"company_name": company_name}
-        )
+        res = await client.post(f"/bids/{bid_id}/company-summary/extract", json={"company_name": company_name})
         assert res.status_code == 200
         data = res.json()
 
@@ -60,10 +57,7 @@ async def test_company_summary_updates_customer_if_target_passed():
         assert res1.status_code == 200
 
         # Re-extraction with explicit company name 'Umweltbundesamt'
-        res2 = await client.post(
-            f"/bids/{bid_id}/company-summary/extract",
-            json={"company_name": "Umweltbundesamt"}
-        )
+        res2 = await client.post(f"/bids/{bid_id}/company-summary/extract", json={"company_name": "Umweltbundesamt"})
         assert res2.status_code == 200
         data2 = res2.json()
 

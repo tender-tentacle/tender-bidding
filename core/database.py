@@ -72,8 +72,6 @@ async def init_db() -> None:
     import models  # noqa: F401 — register all mappers with Base.metadata
 
     async with engine.begin() as conn:
-
-
         await conn.run_sync(Base.metadata.create_all)
 
         # Safe migration patch: check and add new columns to bid_required_document

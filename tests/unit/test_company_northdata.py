@@ -68,7 +68,9 @@ async def test_company_northdata_no_profile_persistence():
         await db_session.commit()
 
         res = await db_session.execute(
-            select(CompanyNorthData).where(CompanyNorthData.company_id == "Bundesministerium für Forschung, Technologie und Raumfahrt")
+            select(CompanyNorthData).where(
+                CompanyNorthData.company_id == "Bundesministerium für Forschung, Technologie und Raumfahrt"
+            )
         )
         saved = res.scalars().first()
 
@@ -98,14 +100,10 @@ async def test_company_northdata_mismatch_reset():
         db_session.add(data)
         await db_session.commit()
 
-        res = await db_session.execute(
-            select(CompanyNorthData).where(CompanyNorthData.company_id == "Dataport AöR")
-        )
+        res = await db_session.execute(select(CompanyNorthData).where(CompanyNorthData.company_id == "Dataport AöR"))
         saved = res.scalars().first()
         assert saved is not None
         assert saved.company_name is None
         assert saved.is_valid_profile is False
         assert saved.no_profile_found is True
         assert "mismatch" in saved.no_profile_reason.lower()
-
-

@@ -42,7 +42,7 @@ async def test_company_crawling_and_ai_persistence_lifecycle():
 
         res_scrape_nd = client.post(
             f"/api/v1/company/{company_id}/northdata/scrape",
-            json={"url": "https://www.northdata.de/MHP+Management-+und+IT-Beratung+GmbH"}
+            json={"url": "https://www.northdata.de/MHP+Management-+und+IT-Beratung+GmbH"},
         )
         assert res_scrape_nd.status_code == 200, res_scrape_nd.text
         nd_data = res_scrape_nd.json()
@@ -63,7 +63,7 @@ async def test_company_crawling_and_ai_persistence_lifecycle():
                 "title": "Aktueller Abdruck (AD)",
                 "markdown": "# 📜 Handelsregister - Aktueller Abdruck (AD) - MHP",
             }
-        ]
+        ],
     }
 
     with patch("httpx.AsyncClient.post") as mock_post:

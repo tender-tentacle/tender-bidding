@@ -34,7 +34,7 @@ async def test_mhp_deep_research_news_integration():
                     "sentiment_score": 88,
                     "sentiment_label": "Positive",
                     "sentiment_rationale": "Starke Umsatzzahlen und hohes Kundenwachstum.",
-                    "key_topics": ["Automotive", "IT Consulting", "Wachstum"]
+                    "key_topics": ["Automotive", "IT Consulting", "Wachstum"],
                 }
             ],
             "company_blog": [
@@ -46,10 +46,10 @@ async def test_mhp_deep_research_news_integration():
                     "sentiment_score": 92,
                     "sentiment_label": "Positive",
                     "sentiment_rationale": "Innovation und Technologieführerschaft.",
-                    "key_topics": ["Künstliche Intelligenz", "Transformationsberatung"]
+                    "key_topics": ["Künstliche Intelligenz", "Transformationsberatung"],
                 }
-            ]
-        }
+            ],
+        },
     }
 
     async def mock_post(url, *args, **kwargs):
@@ -89,9 +89,7 @@ async def test_mhp_deep_research_news_integration():
             assert len(saved_entries) == 2
 
             # Verify persisted DB records
-            result = await session.execute(
-                select(CompanyNewsEntry).where(CompanyNewsEntry.company_id == company_id)
-            )
+            result = await session.execute(select(CompanyNewsEntry).where(CompanyNewsEntry.company_id == company_id))
             entries_in_db = result.scalars().all()
             assert len(entries_in_db) == 2
 

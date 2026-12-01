@@ -17,6 +17,7 @@ def get_auth_headers():
     token = os.getenv("API_KEY") or os.getenv("BEARER_TOKEN")
     return {"Authorization": f"Bearer {token}"} if token else {}
 
+
 from mcp.server.mcpserver import MCPServer
 from pydantic import BaseModel, Field
 
@@ -352,9 +353,7 @@ async def bidding_get_matrix_evaluation(args: MatrixEvaluationArgs) -> Any:
     description="Runs (or re-runs) the bid/no-bid matrix evaluation for a bid.",
 )
 async def bidding_run_matrix_evaluation(args: MatrixEvaluationArgs) -> Any:
-    return await _post(
-        "bidding_run_matrix_evaluation", f"/api/v1/bids/{args.bid_id}/matrix-evaluation", None, 300.0
-    )
+    return await _post("bidding_run_matrix_evaluation", f"/api/v1/bids/{args.bid_id}/matrix-evaluation", None, 300.0)
 
 
 # --- Configuration & document library ---
@@ -404,9 +403,7 @@ async def bidding_get_company_financials(args: CompanyIdArgs) -> Any:
     description="Returns the German commercial register (Handelsregister) record for a company.",
 )
 async def bidding_get_company_handelsregister(args: CompanyIdArgs) -> Any:
-    return await _get(
-        "bidding_get_company_handelsregister", f"/api/v1/company/{args.company_id}/handelsregister"
-    )
+    return await _get("bidding_get_company_handelsregister", f"/api/v1/company/{args.company_id}/handelsregister")
 
 
 @mcp.tool(name="bidding_get_company_insolvency", description="Returns insolvency filings for a company.")
@@ -445,9 +442,7 @@ async def bidding_get_company_kununu_jobs(args: CompanyIdArgs) -> Any:
     description="Returns Servicebund job postings for a company.",
 )
 async def bidding_get_company_servicebund_jobs(args: CompanyIdArgs) -> Any:
-    return await _get(
-        "bidding_get_company_servicebund_jobs", f"/api/v1/company/{args.company_id}/servicebund_jobs"
-    )
+    return await _get("bidding_get_company_servicebund_jobs", f"/api/v1/company/{args.company_id}/servicebund_jobs")
 
 
 @mcp.tool(name="bidding_get_company_salaries", description="Returns salary benchmarks for a company.")
@@ -489,9 +484,7 @@ async def bidding_get_company_subsidies(args: CompanyNameArgs) -> Any:
     description="Fetches historic tender awards for a company in the Bidding context.",
 )
 async def bidding_get_company_historic_tenders(args: CompanyIdArgs) -> Any:
-    return await _post(
-        "bidding_get_company_historic_tenders", f"/api/v1/company/{args.company_id}/historic-tenders"
-    )
+    return await _post("bidding_get_company_historic_tenders", f"/api/v1/company/{args.company_id}/historic-tenders")
 
 
 if __name__ == "__main__":

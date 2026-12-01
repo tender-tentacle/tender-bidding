@@ -23,17 +23,14 @@ async def test_bids_enrich_contract_honored_by_provider():
         "document_text": "Required documents: Security Clearance ISO 27001",
     }
 
-    mock_docs = [
-        {"title": "Security Clearance", "category": "Legal", "description": "ISO 27001 certificate"}
-    ]
-    mock_dates = [
-        {"kind": "Submission Deadline", "date": "2026-09-15T12:00:00Z"}
-    ]
+    mock_docs = [{"title": "Security Clearance", "category": "Legal", "description": "ISO 27001 certificate"}]
+    mock_dates = [{"kind": "Submission Deadline", "date": "2026-09-15T12:00:00Z"}]
 
-    with patch("api.v1.bids._fetch_tender_data", AsyncMock(return_value=mock_tender_data)), \
-         patch("core.ai_client.AIClient.extract_required_documents", AsyncMock(return_value=mock_docs)), \
-         patch("core.ai_client.AIClient.extract_bidding_deadlines", AsyncMock(return_value=mock_dates)):
-
+    with (
+        patch("api.v1.bids._fetch_tender_data", AsyncMock(return_value=mock_tender_data)),
+        patch("core.ai_client.AIClient.extract_required_documents", AsyncMock(return_value=mock_docs)),
+        patch("core.ai_client.AIClient.extract_bidding_deadlines", AsyncMock(return_value=mock_dates)),
+    ):
         async with api_client() as client:
             resp = await client.post("/bids/enrich", json=ENRICH_REQUEST_PAYLOAD)
             assert resp.status_code == 200, resp.text
@@ -42,4 +39,3 @@ async def test_bids_enrich_contract_honored_by_provider():
             assert body["source_ref"] == "PACT-ENRICH-SRC-1"
             assert isinstance(body["required_documents"], list)
             assert isinstance(body["key_dates"], list)
-

@@ -42,7 +42,9 @@ def sync_and_verify_schema_integrity(conn, base_class):
                         arg = getattr(column.server_default, "arg", None)
                         default_sql = f" DEFAULT {arg}" if arg is not None else ""
                     elif column.default is not None and getattr(column.default, "is_scalar", False):
-                        val = repr(column.default.arg) if isinstance(column.default.arg, str) else str(column.default.arg)
+                        val = (
+                            repr(column.default.arg) if isinstance(column.default.arg, str) else str(column.default.arg)
+                        )
                         default_sql = f" DEFAULT {val}"
                     else:
                         from sqlalchemy.sql.sqltypes import Boolean, Float, Integer, Numeric
@@ -57,7 +59,9 @@ def sync_and_verify_schema_integrity(conn, base_class):
                 if is_mssql:
                     alter_sql = f"ALTER TABLE [{table_name}] ADD [{col_name}] {col_type_sql}{default_sql}{nullable_sql}"
                 else:
-                    alter_sql = f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_type_sql}{default_sql}{nullable_sql}"
+                    alter_sql = (
+                        f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_type_sql}{default_sql}{nullable_sql}"
+                    )
 
                 try:
                     conn.execute(text(alter_sql))

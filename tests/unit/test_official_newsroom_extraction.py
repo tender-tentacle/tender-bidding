@@ -69,8 +69,10 @@ async def test_scrape_company_news_uses_official_newsroom_fallback_when_ai_offli
             resp.text = ""
         return resp
 
-    with patch("api.v1.company_news.run_deep_research_company_news", new_callable=AsyncMock) as mock_dr, \
-         patch("httpx.AsyncClient.get", side_effect=mock_get):
+    with (
+        patch("api.v1.company_news.run_deep_research_company_news", new_callable=AsyncMock) as mock_dr,
+        patch("httpx.AsyncClient.get", side_effect=mock_get),
+    ):
         mock_dr.return_value = {}
 
         res = await scrape_company_news(company_id, db=mock_db)

@@ -82,7 +82,9 @@ class Bid(Base):
     price_quality_ratio: Mapped[str | None] = mapped_column(String(255))
     target_budget: Mapped[str | None] = mapped_column(String(255))
     procurement_procedure: Mapped[str | None] = mapped_column(String(255))
-    country: Mapped[str] = mapped_column(VARCHAR(10), default="GER", server_default=text("'GER'"), nullable=False, index=True)
+    country: Mapped[str] = mapped_column(
+        VARCHAR(10), default="GER", server_default=text("'GER'"), nullable=False, index=True
+    )
 
     # Company Data Summary & Intelligence One Pager
     company_summary: Mapped[dict | None] = mapped_column(JSON, default=dict)
@@ -538,10 +540,3 @@ class CompanyHandelsregister(Base):
     query: Mapped[str | None] = mapped_column(String(1000))
     documents: Mapped[dict | list | None] = mapped_column(JSON)
     crawled_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-
-
-
-
-
-
-
