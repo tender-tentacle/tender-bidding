@@ -1,6 +1,16 @@
-"""Unit test for Tagesschau news scan & company name resolution for Umweltbundesamt."""
+"""Integration test for Tagesschau news scan & company name resolution for Umweltbundesamt.
+
+Lives in tests/integration/ rather than tests/unit/ because it exercises real,
+unmocked external APIs (the live Tagesschau search endpoint and, via the
+company-summary fallback chain, Wikidata/GND) and its assertions depend on
+real-world news content existing for "Umweltbundesamt" at run time. That makes
+it non-deterministic and unsuitable for the Layer 4 deterministic unit suite
+(AGENTS.md Hard Rule 13, AI Testing Diamond) -- it belongs in Layer 1
+(live full-stack / external-system checks) instead.
+"""
 
 import pytest
+
 from tests.helpers import api_client
 
 
